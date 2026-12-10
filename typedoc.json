@@ -1,7 +1,8 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "entryPoints": [
-    "src/index.ts"
+    "src/index.ts",
+    "src/voice/index.ts"
   ],
   "tsconfig": "tsconfig.build.json",
   "out": "docs/public/api",

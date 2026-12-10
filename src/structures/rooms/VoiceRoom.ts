@@ -16,8 +16,9 @@ import type { Webhook, WebhookCreateOptions } from '../Webhook.js';
 import { createWebhook, fetchWebhooks } from './webhooks.js';
 
 /**
- * A space voice room (`RoomType.SpaceVoice`). It also has a text chat. Bots can read voice states
- * and moderate (mute, deafen, move, disconnect) but cannot join: calls are end-to-end encrypted.
+ * A space voice room (`RoomType.SpaceVoice`). It also has a text chat. Bots can read voice states,
+ * moderate (mute, deafen, move, disconnect), and join to play audio with `joinVoiceRoom()` from
+ * `@strafechat/strafe.js/voice` (end-to-end encrypted, like every call).
  */
 export class VoiceRoom extends BaseSpaceRoom {
   declare public readonly type: RoomType.SpaceVoice;

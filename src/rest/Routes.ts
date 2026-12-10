@@ -56,6 +56,13 @@ function emojiSegment(emoji: string): Segment {
   return new Segment(reactionEmojiSegment(emoji));
 }
 
+/** An event type or transaction id: percent-encoded, never `.` or `..`. */
+function plainSegment(value: string): Segment {
+  const encoded = typeof value === 'string' ? encodeSegment(value) : null;
+  if (encoded === null) throw new StrafeTypeError(ErrorCodes.IdInvalid, value);
+  return new Segment(encoded);
+}
+
 function codeSegment(code: string): Segment {
   const encoded = typeof code === 'string' ? encodeSegment(code) : null;
   if (encoded === null) throw new StrafeTypeError(ErrorCodes.InviteInvalid, code);
@@ -153,6 +160,30 @@ export const Routes = {
   threadMember: (threadId: Snowflake, userId: Snowflake = '@me'): RouteLike => path`/rooms/${threadId}/thread-members/${userId}`,
   /** `GET /rooms/:id/voice/states`. */
   roomVoiceStates: (roomId: Snowflake): RouteLike => path`/rooms/${roomId}/voice/states`,
+  /** `POST /rooms/:id/voice/join` (a token for the room's media server). */
+  roomVoiceJoin: (roomId: Snowflake): RouteLike => path`/rooms/${roomId}/voice/join`,
+  /** `POST /voice/leave`. */
+  voiceLeave: (): RouteLike => '/voice/leave',
+  /** `PATCH /voice/state` (own mute / deafen). */
+  voiceState: (): RouteLike => '/voice/state',
+
+  /** `GET`, `POST /devices` (end-to-end encryption devices). */
+  devices: (): RouteLike => '/devices',
+  /** `DELETE /devices/:id`. */
+  device: (deviceId: Snowflake): RouteLike => path`/devices/${deviceId}`,
+  /** `POST /devices/:id/keys/upload`. */
+  deviceKeysUpload: (deviceId: Snowflake): RouteLike => path`/devices/${deviceId}/keys/upload`,
+  /** `POST /devices/keys/query`. */
+  devicesKeysQuery: (): RouteLike => '/devices/keys/query',
+  /** `POST /devices/keys/claim`. */
+  devicesKeysClaim: (): RouteLike => '/devices/keys/claim',
+  /** `PUT /devices/send_to_device/:eventType/:txnId`. */
+  sendToDevice: (eventType: string, txnId: string): RouteLike =>
+    path`/devices/send_to_device/${plainSegment(eventType)}/${plainSegment(txnId)}`,
+  /** `GET /devices/:id/to_device` (undelivered to-device messages). */
+  deviceToDevice: (deviceId: Snowflake): RouteLike => path`/devices/${deviceId}/to_device`,
+  /** `POST /devices/:id/to_device/ack`. */
+  deviceToDeviceAck: (deviceId: Snowflake): RouteLike => path`/devices/${deviceId}/to_device/ack`,
 
   /** `GET`, `POST /spaces`. */
   spaces: (): RouteLike => '/spaces',

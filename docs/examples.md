@@ -43,3 +43,10 @@ React to get a role, unreact to lose it.
 Post from a script without the gateway.
 
 <<< @/../examples/rest-only.ts
+
+## Music bot
+
+Joins your voice room and plays files from a folder, with a queue, skip, pause and volume. Needs the
+voice packages and ffmpeg: see [Voice and music bots](./guide/voice.md).
+
+<<< @/../examples/music-bot.ts

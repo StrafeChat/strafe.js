@@ -12,8 +12,8 @@ import type { User } from './User.js';
 
 /**
  * Someone's state in a voice room: read it, and moderate it (server mute, deafen, move,
- * disconnect). Bots cannot join calls: calls are end-to-end encrypted with per-sender keys and a bot
- * has none, so there is no voice connection API.
+ * disconnect). To join a voice room and play audio, see `joinVoiceRoom()` in
+ * `@strafechat/strafe.js/voice`.
  */
 export class VoiceState extends Base {
   /** The space (`null` for a PM call). */

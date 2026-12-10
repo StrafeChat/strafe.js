@@ -4,6 +4,26 @@ All notable changes to `@strafechat/strafe.js`. The project follows
 [semantic versioning](https://semver.org): the public API is what the package root exports and the
 documentation describes; members starting with `_` or marked `@internal` are not covered.
 
+## Unreleased
+
+Voice needs an instance running equinox from 2026-12-09 or later: older servers refuse a bot's
+voice join and do not let people's clients exchange keys with a bot.
+
+### Voice
+
+- `@strafechat/strafe.js/voice`, a new entry point: `joinVoiceRoom()`, `getVoiceConnection()`,
+  `VoiceConnection` (`destroy()`, `setSelfState()`, `stateChange`/`keyRotated`/`warn`/`error`
+  events), `AudioPlayer` (`play()`, `pause()`, `resume()`, `stop()`, `idle`/`playing`/`error`
+  events) and `createAudioResource()` (ffmpeg-decoded files and streams, or raw 48 kHz PCM, with
+  live volume). Bots join space voice rooms on their own instance and play audio, end-to-end
+  encrypted like every call: the connection has its own Olm device, sends its per-sender media key
+  to everyone in the room, installs theirs, and rotates its key whenever someone joins or leaves.
+- Optional peer dependencies `@livekit/rtc-node` and `@matrix-org/matrix-sdk-crypto-wasm`, needed
+  only by the voice entry point; the main package still has no runtime dependencies.
+- `Routes.roomVoiceJoin()`, `voiceLeave()`, `voiceState()` and the `/devices` routes.
+- Error codes `VoiceDependencyMissing`, `VoiceConnectionDestroyed`, `AudioResourceInvalid`.
+- The music bot example and the "Voice and music bots" guide.
+
 ## 2.1.0 (2026-11-26)
 
 Webhooks, bridges and permission writes need an instance running equinox from 2026-11-26 or later:

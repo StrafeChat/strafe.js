@@ -100,6 +100,13 @@ export enum ErrorCodes {
   WebhookTokenMissing = 'WebhookTokenMissing',
   /** A bridge send needs `externalUser` (`id` and `name`) and `externalMessageId`. */
   BridgeSendInvalid = 'BridgeSendInvalid',
+
+  /** The voice module needs an optional package that is not installed. */
+  VoiceDependencyMissing = 'VoiceDependencyMissing',
+  /** The voice connection was destroyed (left, disconnected, or the client was destroyed). */
+  VoiceConnectionDestroyed = 'VoiceConnectionDestroyed',
+  /** An audio source could not be played (ffmpeg missing or failed, or an unsupported input). */
+  AudioResourceInvalid = 'AudioResourceInvalid',
 }
 
 /** A message, or a function that builds one from an error's arguments. */
@@ -162,6 +169,10 @@ export const ErrorMessages: Record<ErrorCodes, MessageFormatter> = {
   [ErrorCodes.WebhookTokenMissing]:
     'This webhook has no token here: only create and token resets return it. Keep the token (or URL) you got then, reset it, or execute it as the bot that made it.',
   [ErrorCodes.BridgeSendInvalid]: (detail: string) => `Invalid bridge send: ${detail}.`,
+  [ErrorCodes.VoiceDependencyMissing]: (pkg: string) =>
+    `Voice needs ${pkg}. Install it beside strafe.js: npm install @livekit/rtc-node @matrix-org/matrix-sdk-crypto-wasm`,
+  [ErrorCodes.VoiceConnectionDestroyed]: 'The voice connection was destroyed. Join the room again for a new one.',
+  [ErrorCodes.AudioResourceInvalid]: (detail: string) => `Could not play this audio: ${detail}.`,
 };
 
 function formatValue(value: unknown): string {

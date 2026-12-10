@@ -125,8 +125,8 @@ For `code@domain` invites, see [Instances and federation](./instances.md#invites
 ## Voice
 
 `space.voiceStates` and `member.voice` show who is in voice. Moderators can call `setMute()`,
-`setDeaf()`, `setRoom()` and `disconnect()` on a voice state. Bots can't join calls, because calls are
-end-to-end encrypted.
+`setDeaf()`, `setRoom()` and `disconnect()` on a voice state. To join a voice room and play audio
+(a music bot), see [Voice and music bots](./voice.md).
 
 ## Caching
 

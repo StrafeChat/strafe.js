@@ -2,8 +2,8 @@ import type { Snowflake } from '../../util/Snowflake.js';
 import type { ISO8601Timestamp } from './common.js';
 
 /**
- * Someone's state in a voice room. Bots can read these and moderate (mute, deafen, move,
- * disconnect), but cannot join calls: calls are end-to-end encrypted with keys a bot does not have.
+ * Someone's state in a voice room. Bots can read these, moderate (mute, deafen, move, disconnect),
+ * and join space voice rooms through `@strafechat/strafe.js/voice`.
  */
 export interface APIVoiceState {
   /** User id. */
@@ -39,7 +39,7 @@ export interface APIVoiceState {
   /** When their media token was issued. */
   token_issued_at: ISO8601Timestamp;
   /** The user. */
-  user?: { id: Snowflake; username: string; display_name: string; avatar?: string; home_domain?: string; origin_id?: Snowflake };
+  user?: { id: Snowflake; username: string; display_name: string; avatar?: string; home_domain?: string; origin_id?: Snowflake; bot?: boolean };
   /** `VOICE_STATE_UPDATE` only: they left. */
   left?: true;
   /** `VOICE_STATE_UPDATE` only: they were moved to this room. */

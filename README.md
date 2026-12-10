@@ -11,6 +11,8 @@ a **Space**, a channel is a **Room**, a category is a **Section**, a DM is a **P
 - `EmbedBuilder`, `AttachmentBuilder`, `PermissionsBitField`, `Collection`, `Formatters`.
 - A standalone `REST` client with rate-limit queues, retries and typed errors.
 - `OAuth2Client` with PKCE, for websites.
+- Voice for music bots (`@strafechat/strafe.js/voice`): join a voice room and play audio, end-to-end
+  encrypted like every call. Needs Node.js, ffmpeg and two optional packages.
 - Federation-aware: every instance is independent; handles are `name@domain`, invites can be `code@domain`.
 - ESM, zero runtime dependencies. Node.js 22.12 or newer, Bun, and Deno 2.5 or newer.
 

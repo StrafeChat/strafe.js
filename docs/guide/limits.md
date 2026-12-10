@@ -28,7 +28,6 @@ A group PM with encryption turned off works like any plain room.
 | Slash commands, context menus, buttons, select menus, modals | Use message commands (`!help`) and reactions. |
 | Outgoing webhooks, followed announcements | Only incoming webhooks exist ([Webhooks](./messages.md#webhooks)). A webhook token is never returned by a list or a fetch, only by create and `resetToken()`. |
 | `allowedMentions` (outside webhook sends) | Every mention notifies. Use `escapeMentions()` on text you did not write. Passing the option emits a warning. |
-| Joining voice (`@discordjs/voice`) | Calls are end-to-end encrypted. A bot can see voice states and move, mute or disconnect people. |
 | Session resume | Every reconnect is a fresh `READY` ([Reconnects](./events.md#reconnects)). |
 | `client.users.fetch(id)` | Only the bot's own user. `space.members.fetch(id)` brings a member's user along. |
 | Removing others' reactions, or all reactions | Only the bot's own reaction. |
@@ -38,6 +37,7 @@ A group PM with encryption turned off works like any plain room.
 | `space.memberCount` | Use `space.members.cache.size` after `space.members.fetch()`, or `invite.memberCount`. |
 | `client.application.fetch()`, owner, commands | `client.application` is only `{ id }`, the bot's user id. |
 | Crossposting, stickers, polls, scheduled events, stage rooms, forum rooms | Not on Strafe. |
+| Voice in PM calls, in spaces hosted on another instance, video, receiving audio | A bot joins voice rooms of spaces on its own instance and plays audio ([Voice and music bots](./voice.md)). |
 
 ## Things that work differently
 

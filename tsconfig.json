@@ -24,7 +24,8 @@
     "noEmit": true,
     // Examples import the package by name, as users do; typecheck them against the source.
     "paths": {
-      "@strafechat/strafe.js": ["./src/index.ts"]
+      "@strafechat/strafe.js": ["./src/index.ts"],
+      "@strafechat/strafe.js/voice": ["./src/voice/index.ts"]
     }
   },
   "include": ["src", "test", "examples", "vitest.config.ts"]

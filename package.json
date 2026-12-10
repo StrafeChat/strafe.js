@@ -8,6 +8,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./voice": {
+      "types": "./dist/voice/index.d.ts",
+      "default": "./dist/voice/index.js"
+    },
     "./package.json": "./package.json"
   },
   "main": "./dist/index.js",
@@ -63,6 +67,8 @@
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/js": "^10.0.1",
+    "@livekit/rtc-node": "^1.2.4",
+    "@matrix-org/matrix-sdk-crypto-wasm": "^19.2.0",
     "@types/node": "^22.20.5",
     "@vitest/coverage-v8": "^5.1.0",
     "eslint": "^10.14.0",
@@ -73,5 +79,17 @@
     "typescript-eslint": "^8.72.1",
     "vitepress": "^1.6.4",
     "vitest": "^5.1.0"
+  },
+  "peerDependencies": {
+    "@livekit/rtc-node": "^1.2.4",
+    "@matrix-org/matrix-sdk-crypto-wasm": ">=18.9.0"
+  },
+  "peerDependenciesMeta": {
+    "@livekit/rtc-node": {
+      "optional": true
+    },
+    "@matrix-org/matrix-sdk-crypto-wasm": {
+      "optional": true
+    }
   }
 }
