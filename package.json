@@ -91,5 +91,15 @@
     "@matrix-org/matrix-sdk-crypto-wasm": {
       "optional": true
     }
+  },
+  "overrides": {
+    "cross-spawn": "^7.1.2",
+    "minimatch": "^11.0.13",
+    "vitepress": {
+      "vite": "^6.4.6"
+    },
+    "typedoc": {
+      "minimatch": "^10.2.5"
+    }
   }
 }
