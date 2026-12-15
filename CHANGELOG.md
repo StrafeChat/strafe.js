@@ -4,6 +4,10 @@ All notable changes to `@strafechat/strafe.js`. The project follows
 [semantic versioning](https://semver.org): the public API is what the package root exports and the
 documentation describes; members starting with `_` or marked `@internal` are not covered.
 
+## 2.1.1-beta.1
+
+- Refresh development dependency resolutions and validate the candidate package.
+
 ## Unreleased
 
 Voice needs an instance running equinox from 2026-12-09 or later: older servers refuse a bot's

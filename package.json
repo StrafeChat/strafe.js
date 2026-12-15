@@ -1,6 +1,6 @@
 {
   "name": "@strafechat/strafe.js",
-  "version": "2.1.0",
+  "version": "2.1.1-beta.1",
   "description": "The official TypeScript library for Strafe bots, the REST API and OAuth2.",
   "type": "module",
   "exports": {
@@ -38,7 +38,7 @@
     "docs:preview": "vitepress preview docs",
     "check:package": "publint && attw --pack . --profile esm-only",
     "smoke": "node scripts/smoke-esm.js && node scripts/smoke-cjs.cjs",
-    "prepublishOnly": "npm run clean && npm run build && npm run check:package && npm run smoke"
+    "prepublishOnly": "npm run typecheck && npm run lint && npm test && npm audit --audit-level=high && npm run clean && npm run build && npm run check:package && npm run smoke"
   },
   "keywords": [
     "strafe",
@@ -99,7 +99,7 @@
       "vite": "^6.4.6"
     },
     "typedoc": {
-      "minimatch": "^10.2.5"
+      "minimatch": "^10.2.6"
     }
   }
 }
