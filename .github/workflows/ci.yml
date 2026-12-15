@@ -2,8 +2,9 @@ name: CI
 
 on:
   push:
-    branches: [main, dev, v2]
+    branches: [main, dev, v2, release-readiness]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -29,6 +30,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm audit --audit-level=high
       - run: npm run test:coverage
       - run: npm run build
       - run: npm run check:package
