@@ -13,9 +13,10 @@ import { BaseRoom } from './BaseRoom.js';
 import { sendMessage, sendTyping } from './TextBased.js';
 
 /**
- * A 1:1 private message room (`RoomType.PM`). PMs between two accounts
- * are always end-to-end encrypted on Strafe and nobody can turn that off, so a bot can see the room
- * but never read or post in it: {@link PMRoom.send} rejects with `PMsEncrypted`.
+ * A 1:1 private message room (`RoomType.PM`). A PM with a bot is plaintext (`e2ee_enabled: false`),
+ * so the bot reads and answers it like any room. PMs between people are end-to-end encrypted;
+ * a PM with a bot opened before the instance supported this is too, until either side opens it
+ * again - {@link PMRoom.send} rejects with `PMsEncrypted` there.
  */
 export class PMRoom extends BaseRoom {
   declare public readonly type: RoomType.PM;
@@ -23,7 +24,7 @@ export class PMRoom extends BaseRoom {
   declare public recipientIds: Snowflake[];
   /** The newest message's id, when known. */
   declare public lastMessageId: Snowflake | null;
-  /** Messages (encrypted: `content` is always `null`). */
+  /** Messages (`content` is `null` for encrypted ones). */
   declare public readonly messages: MessageManager<false>;
 
   /**
@@ -67,9 +68,9 @@ export class PMRoom extends BaseRoom {
   }
 
   /**
-   * Always rejects with `PMsEncrypted`: a 1:1 PM is end-to-end encrypted and a bot has no keys.
+   * Sends a message. Rejects with `PMsEncrypted` if this PM is still end-to-end encrypted.
    *
-   * @param options - Ignored.
+   * @param options - Text or {@link MessageCreateOptions}.
    */
   public send(options: string | MessageCreateOptions): Promise<Message<false>> {
     return sendMessage(this, options);

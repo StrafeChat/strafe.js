@@ -103,14 +103,14 @@ export function resolveEmbeds(embeds: readonly EmbedResolvable[]): APIEmbed[] {
 }
 
 /**
- * Throws when the client cannot post in `room`: an end-to-end encrypted room (or any 1:1 PM),
- * which the server would refuse anyway.
+ * Throws when the client cannot post in `room`: an end-to-end encrypted room or PM, which the
+ * server would refuse anyway. A PM with a bot is plaintext and sendable.
  *
  * @internal
  */
 export function assertSendable(room: BaseRoom): void {
   if (!room.isTextBased()) throw new StrafeTypeError(ErrorCodes.RoomNotTextBased);
-  if (room.type === RoomType.PM) throw new StrafeError(ErrorCodes.PMsEncrypted);
+  if (room.type === RoomType.PM && room.isEncrypted()) throw new StrafeError(ErrorCodes.PMsEncrypted);
   if (room.isEncrypted()) throw new StrafeError(ErrorCodes.RoomEncrypted);
 }
 

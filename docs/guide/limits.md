@@ -5,7 +5,7 @@ would refuse, the library refuses first with a typed error.
 
 ## Encryption and what a bot can see
 
-- 1:1 PMs are always end-to-end encrypted.
+- 1:1 PMs between people are always end-to-end encrypted. A PM with a bot is plaintext.
 - Group PMs are encrypted by default. The creator can turn it off.
 - Space rooms are plain by default and can opt in.
 
@@ -15,9 +15,14 @@ arrive, with `message.encrypted === true` and `content === null`. `room.send()`,
 
 ### Bots and PMs
 
-A bot cannot send a PM. `user.send()` and `member.send()` always reject with `PMsEncrypted`.
-`user.createPM()` returns the PM room, but the bot cannot post in it. Reply in a space room instead.
-A group PM with encryption turned off works like any plain room.
+A bot can PM people, as with discord.js: `user.send()` and `member.send()` open the PM and post in it,
+and `user.createPM()` returns the room. A PM with a bot is plaintext, so the person's client marks it
+not end-to-end encrypted. The instance lets a bot start a PM only with someone it shares a space with,
+who has not turned off "Allow PMs from bots", on the bot's own instance, and never with another bot;
+otherwise `createPM()` rejects with a 403 whose message says why. Anyone may open a PM with a bot, and
+the bot can always answer there. A PM with the bot opened before the instance supported bot PMs is
+still encrypted until either side opens it again (`createPM({ force: true })`); until then sending
+rejects with `PMsEncrypted`. Bots are never in group PMs.
 
 ## Things that do not exist
 

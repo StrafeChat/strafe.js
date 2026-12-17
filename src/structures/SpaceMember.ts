@@ -1,3 +1,5 @@
+import type { Message } from './Message.js';
+import type { MessageCreateOptions } from './MessagePayload.js';
 import type { Client } from '../client/Client.js';
 import type { BanOptions, SpaceMemberEditOptions } from '../managers/SpaceMemberManager.js';
 import { SpaceMemberRoleManager } from '../managers/SpaceMemberRoleManager.js';
@@ -286,17 +288,17 @@ export class SpaceMember extends Base {
     return this.space.members.fetch({ user: this.id, force });
   }
 
-  /** Opens the PM with this member (always end-to-end encrypted; a bot cannot post there). */
+  /** Opens the PM with this member. */
   public createPM(force = false): Promise<PMRoom> {
     return this.user.createPM(force);
   }
 
   /**
-   * Not possible for bots (PMs are always end-to-end encrypted); rejects with `PMsEncrypted`.
+   * Sends this member a PM (opening it first).
    *
-   * @param options - Ignored.
+   * @param options - Text or {@link MessageCreateOptions}.
    */
-  public send(options?: unknown): Promise<never> {
+  public send(options: string | MessageCreateOptions): Promise<Message<false>> {
     return this.user.send(options);
   }
 

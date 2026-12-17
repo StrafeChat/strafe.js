@@ -28,7 +28,7 @@ export enum ErrorCodes {
 
   /** The room is end-to-end encrypted; a bot can neither read nor post there. Refused before any request. */
   RoomEncrypted = 'RoomEncrypted',
-  /** 1:1 PMs are always end-to-end encrypted, so a bot cannot send one. */
+  /** The PM is end-to-end encrypted (one opened before bot PMs, or an older instance). */
   PMsEncrypted = 'PMsEncrypted',
   /** The room cannot hold messages (a section, or a voice room without text). */
   RoomNotTextBased = 'RoomNotTextBased',
@@ -129,7 +129,7 @@ export const ErrorMessages: Record<ErrorCodes, MessageFormatter> = {
   [ErrorCodes.RoomEncrypted]:
     'This room is end-to-end encrypted. Bots have no encryption keys, so they cannot read or post here; the server would refuse it too.',
   [ErrorCodes.PMsEncrypted]:
-    'Private messages between two people are always end-to-end encrypted on Strafe, so a bot cannot send one. Reply in a space room instead.',
+    'This PM is end-to-end encrypted, so a bot cannot post in it. PMs with bots are plaintext: open it again with createPM({ force: true }) to have the instance switch an older one, or update the instance if it is older than bot PMs.',
   [ErrorCodes.RoomNotTextBased]: 'This room cannot hold messages.',
   [ErrorCodes.EmbedInvalid]: (path: string, reason: string) => `${path}: ${reason}`,
   [ErrorCodes.MessageTooLarge]: (detail: string) => `The message is too large: ${detail}.`,

@@ -10,7 +10,7 @@ builders and method names. The vocabulary changes, and a few options go away.
 | Server, guild | **Space** | |
 | Channel | **Room** | Space text and voice rooms, threads and PMs are all rooms |
 | Category | **Section** | A room of type `SpaceSection` that groups others |
-| DM, group DM | **PM**, group PM | End-to-end encrypted by default |
+| DM, group DM | **PM**, group PM | End-to-end encrypted between people; a PM with a bot is plaintext |
 | AFK channel | Inactive voice room | `space.inactiveRoomId`, `space.inactiveTimeout` |
 | Server widget | Space widget | `space.widgetEnabled`, `space.fetchWidget()` |
 | Member, role, invite, emoji, reaction, thread, ban, audit log | the same | |
@@ -35,7 +35,7 @@ builders and method names. The vocabulary changes, and a few options go away.
 | `guild.afkChannelId`, `systemChannelId`, `rulesChannelId`, `widgetChannelId` | `space.inactiveRoomId`, `systemRoomId`, `rulesRoomId`, `widgetRoomId` | |
 | `message.guild`, `message.guildId`, `message.inGuild()` | `message.space`, `message.spaceId`, `message.inSpace()` | |
 | `message.channel`, `message.channelId` | `message.room`, `message.roomId` | |
-| `user.createDM()`, `user.dmChannel` | `user.createPM()`, `user.pmRoom` | A bot cannot post in a PM |
+| `user.createDM()`, `user.dmChannel` | `user.createPM()`, `user.pmRoom` | Only with someone the bot shares a space with ([Limits](./limits.md#bots-and-pms)) |
 | `user.tag` | `user.tag` | `name`, or `name@domain` for other instances |
 | `user.defaultAvatarURL`, `calculateUserDefaultAvatarIndex()` | the same | Eight PNGs on the web origin, `(id >> 22) % 8`; `displayAvatarURL()` falls back to it |
 | `channelMention()` | `roomMention()` | `<#id>` |
@@ -120,7 +120,7 @@ sends; elsewhere use `escapeMentions()`. Passing any of these to the client emit
 ## What does not exist
 
 No interactions (slash commands, buttons, menus, modals), outgoing webhooks, followed announcements, stickers, polls, scheduled
-events, stage or forum rooms, crossposting or voice joining. A bot cannot send a PM, and
+events, stage or forum rooms, crossposting or voice joining. Bots are never in group PMs, and
 `client.users.fetch()` only finds the bot itself. See [Limits and differences](./limits.md).
 
 ## A bot, ported

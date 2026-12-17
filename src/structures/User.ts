@@ -1,6 +1,6 @@
+import type { Message } from './Message.js';
+import type { MessageCreateOptions } from './MessagePayload.js';
 import type { Client } from '../client/Client.js';
-import { ErrorCodes } from '../errors/ErrorCodes.js';
-import { StrafeError } from '../errors/StrafeError.js';
 import { RoomType } from '../types/api/room.js';
 import type { APIUser } from '../types/api/user.js';
 import { userMention } from '../util/Formatters.js';
@@ -229,8 +229,7 @@ export class User extends Base {
   }
 
   /**
-   * Opens (or returns) the PM with this user. Note that a 1:1 PM is always end-to-end encrypted,
-   * so a bot can open one but not post in it.
+   * Opens (or returns) the PM with this user. See {@link UserManager.createPM} for who a bot may PM.
    *
    * @param force - Ask the server even when a PM is cached.
    */
@@ -239,13 +238,12 @@ export class User extends Base {
   }
 
   /**
-   * Not possible for bots: PMs between two accounts are always end-to-end encrypted on Strafe and a
-   * bot has no keys. Always rejects with {@link ErrorCodes.PMsEncrypted}; reply in a space room instead.
+   * Sends this user a PM (opening it first). PMs with bots are plaintext.
    *
-   * @param _options - Ignored.
+   * @param options - Text or {@link MessageCreateOptions}.
    */
-  public send(_options?: unknown): Promise<never> {
-    return Promise.reject(new StrafeError(ErrorCodes.PMsEncrypted));
+  public send(options: string | MessageCreateOptions): Promise<Message<false>> {
+    return this.client.users.send(this, options);
   }
 
   /**

@@ -30,7 +30,7 @@ A message needs content, embeds or files. The library validates before sending a
 | Error code | Why |
 | --- | --- |
 | `RoomEncrypted` | The room is end-to-end encrypted. |
-| `PMsEncrypted` | The room is a 1:1 PM, which is always encrypted. `user.send()` always throws this. |
+| `PMsEncrypted` | The 1:1 PM is still end-to-end encrypted (one opened before the instance supported bot PMs). Open it again with `createPM({ force: true })`. |
 | `RoomNotTextBased` | The room is a section. |
 | `MessageEmpty` | No content, embeds or files. |
 | `MessageTooLarge` | Over 4000 characters, 10 embeds or 10 files. |

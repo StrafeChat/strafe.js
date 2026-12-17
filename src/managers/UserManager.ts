@@ -1,3 +1,5 @@
+import type { Message } from '../structures/Message.js';
+import type { MessageCreateOptions } from '../structures/MessagePayload.js';
 import { ErrorCodes } from '../errors/ErrorCodes.js';
 import { StrafeError } from '../errors/StrafeError.js';
 import { Routes } from '../rest/Routes.js';
@@ -85,8 +87,9 @@ export class UserManager extends CachedManager<Snowflake, User, UserResolvable> 
   }
 
   /**
-   * Opens (or returns) the PM with a user (`POST /rooms`). 1:1 PMs are always end-to-end encrypted,
-   * so the room is useful for knowing it exists, not for posting.
+   * Opens (or returns) the PM with a user (`POST /rooms`). A PM with a bot is plaintext. The server
+   * lets a bot start one only with someone it shares a space with who allows PMs from bots, on its
+   * own instance, and never with another bot; otherwise this rejects with a 403 saying why.
    *
    * @param user - The user.
    * @param options - `force` asks the server even when a PM is cached.
@@ -104,12 +107,13 @@ export class UserManager extends CachedManager<Snowflake, User, UserResolvable> 
   }
 
   /**
-   * Not possible for bots: PMs are always end-to-end encrypted. Rejects with `PMsEncrypted`.
+   * Sends a PM to a user: opens the PM ({@link UserManager.createPM}) and posts in it.
    *
-   * @param _user - Ignored.
-   * @param _options - Ignored.
+   * @param user - The user.
+   * @param options - Text or {@link MessageCreateOptions}.
    */
-  public send(_user: UserResolvable, _options?: unknown): Promise<never> {
-    return Promise.reject(new StrafeError(ErrorCodes.PMsEncrypted));
+  public async send(user: UserResolvable, options: string | MessageCreateOptions): Promise<Message<false>> {
+    const room = await this.createPM(user);
+    return room.send(options);
   }
 }

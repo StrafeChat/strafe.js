@@ -45,7 +45,21 @@ describe('sending', () => {
     expect(api.last().path).toBe(`/rooms/${GROUP_ID}/messages`);
   });
 
-  it('refuses encrypted rooms, PMs, empty and oversized messages without a request', async () => {
+  it('sends in a plaintext PM, opening it for User#send', async () => {
+    const { api, client } = setup();
+    api.on('POST /rooms/:id/messages', (call: { body: { plaintext?: string } }) => message('101', { room_id: PM_ID, plaintext: call.body.plaintext ?? '', sender_id: BOT_ID }));
+    const pm = client.rooms.cache.get(PM_ID) as PMRoom;
+    pm._patch({ id: PM_ID, type: RoomType.PM, e2ee_enabled: false });
+    expect(pm.isEncrypted()).toBe(false);
+    expect(pm.isSendable()).toBe(true);
+    await pm.send('hello there');
+    expect(api.last().path).toBe(`/rooms/${PM_ID}/messages`);
+    expect(api.last().body).toEqual({ plaintext: 'hello there' });
+    await client.users.cache.get(OWNER_ID)!.send('again');
+    expect(api.last().path).toBe(`/rooms/${PM_ID}/messages`);
+  });
+
+  it('refuses encrypted rooms, encrypted PMs, empty and oversized messages without a request', async () => {
     const { api, client } = setup();
     const encrypted = client.rooms.cache.get(ENCRYPTED_ID) as TextRoom;
     await expect(encrypted.send('hi')).rejects.toMatchObject({ code: ErrorCodes.RoomEncrypted });
