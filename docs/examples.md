@@ -21,6 +21,12 @@ the menu of a message.
 
 <<< @/../examples/commands.ts
 
+## Buttons, menus and forms
+
+A sign-up with buttons that count, a menu only one person sees, and a form.
+
+<<< @/../examples/buttons.ts
+
 ## Embeds and files
 
 An embed, a generated file, and an uploaded image inside an embed via `attachment://`.

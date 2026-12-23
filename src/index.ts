@@ -32,6 +32,7 @@ export * from './builders/Colors.js';
 export { EmbedBuilder, EmbedLimits, validateEmbed, validateEmbeds, type EmbedAuthorOptions, type EmbedFooterOptions, type EmbedData } from './builders/EmbedBuilder.js';
 export * from './builders/AttachmentBuilder.js';
 export * from './builders/CommandBuilders.js';
+export * from './builders/ComponentBuilders.js';
 
 // More utilities
 export * from './util/Options.js';
@@ -87,6 +88,13 @@ export {
 } from './structures/Message.js';
 export { ApplicationCommand } from './structures/ApplicationCommand.js';
 export * from './structures/Interaction.js';
+export {
+  InteractionCollector,
+  type AwaitMessageComponentOptions,
+  type AwaitModalSubmitOptions,
+  type MessageComponentCollectorOptions,
+} from './structures/InteractionCollector.js';
+export { ModalSubmitFields } from './structures/ModalSubmitFields.js';
 export { CommandInteractionOptionResolver, type InteractionRoom } from './structures/CommandInteractionOptionResolver.js';
 export { Webhook, type WebhookCreateOptions, type WebhookEditOptions } from './structures/Webhook.js';
 export {
@@ -131,6 +139,7 @@ export {
   resolveMessageCreate,
   resolveMessageEdit,
   type BaseMessageOptions,
+  type ActionRowResolvable,
   type MessageCreateOptions,
   type MessageReplyOptions,
   type MessageEditOptions,

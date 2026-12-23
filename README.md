@@ -81,7 +81,8 @@ const user = await oauth.fetchUser(tokens);
 | `Events.GuildMemberAdd` <!-- terms-ok --> | `Events.SpaceMemberAdd` |
 | `PermissionFlagsBits.ViewChannel`, `ManageGuild` <!-- terms-ok --> | `PermissionFlagsBits.ViewRoom`, `ManageSpace` |
 | `SlashCommandBuilder`, `Events.InteractionCreate` | The same ([Commands](docs/guide/commands.md)) |
-| `GatewayIntentBits`, `Partials`, sharding, buttons and modals | Not needed, or not on Strafe |
+| `ButtonBuilder`, `StringSelectMenuBuilder`, `ModalBuilder` | The same ([Buttons, menus and forms](docs/guide/components.md)) |
+| `GatewayIntentBits`, `Partials`, sharding | Not needed |
 
 The full table, and what works differently, is in [Coming from discord.js](docs/guide/coming-from-discord-js.md).
 

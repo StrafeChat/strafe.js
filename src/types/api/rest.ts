@@ -1,3 +1,4 @@
+import type { APIActionRow } from './component.js';
 import type { Snowflake } from '../../util/Snowflake.js';
 import type { APIPermissionsWrite, APIPresence, ISO8601Timestamp, PresenceStatus } from './common.js';
 import type { APIEmbed, APIMessage, APIPin, APIReactionSummary } from './message.js';
@@ -17,6 +18,8 @@ export interface RESTPostAPIRoomMessageJSONBody {
   attachments?: Snowflake[];
   /** Embeds (bots only, up to 10, Embed Links permission). */
   embeds?: APIEmbed[];
+  /** Buttons and menus (bots only, up to 5 rows, beside a text, embed or file). */
+  components?: APIActionRow[];
   /** Ignored in plain rooms. */
   mentions?: Snowflake[];
   /** Ignored in plain rooms. */
@@ -31,6 +34,8 @@ export interface RESTPatchAPIRoomMessageJSONBody {
   plaintext?: string;
   /** New embeds; absent keeps them, `[]` or `null` removes them. */
   embeds?: APIEmbed[] | null;
+  /** New buttons and menus; absent keeps them, `[]` or `null` removes them. */
+  components?: APIActionRow[] | null;
 }
 
 /** Query of `GET /rooms/:id/messages`: at most one of `before`, `after`, `around`. */

@@ -1,3 +1,4 @@
+import type { APIActionRow } from './component.js';
 import type { APIMessageInteraction } from './command.js';
 import type { Snowflake } from '../../util/Snowflake.js';
 import type { ISO8601Timestamp } from './common.js';
@@ -208,6 +209,8 @@ export interface APIMessage {
   attachments?: APIAttachment[];
   /** Embeds (always an array, except on reduced system-notice events). */
   embeds?: APIEmbed[];
+  /** A bot's buttons and menus (always an array, except on reduced system-notice events). */
+  components?: APIActionRow[];
   /** When it was sent. */
   created_at: ISO8601Timestamp;
   /** When it was last edited (equal to `created_at` when never). */

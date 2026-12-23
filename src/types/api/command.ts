@@ -1,4 +1,5 @@
 import type { Snowflake } from '../../util/Snowflake.js';
+import type { APIActionRow, APIModal, APITextInputComponent, ComponentType } from './component.js';
 import type { APIEmbed, APIMessage } from './message.js';
 import type { APIRole } from './space.js';
 import type { APIUser } from './user.js';
@@ -41,8 +42,12 @@ export enum ApplicationCommandOptionType {
 export enum InteractionType {
   /** Someone used a command. */
   ApplicationCommand = 2,
+  /** Someone pressed a button or used a menu. */
+  MessageComponent = 3,
   /** Someone is typing an option with autocomplete. */
   ApplicationCommandAutocomplete = 4,
+  /** Someone sent a form. */
+  ModalSubmit = 5,
 }
 
 /** How a bot answers an interaction (Discord's numbers). */
@@ -51,8 +56,14 @@ export enum InteractionResponseType {
   RoomMessageWithSource = 4,
   /** "Working on it": the message follows within 15 minutes. */
   DeferredRoomMessageWithSource = 5,
+  /** A press was seen; the message it was on may change later. */
+  DeferredMessageUpdate = 6,
+  /** Change the message that was pressed. */
+  UpdateMessage = 7,
   /** Suggestions for an option. */
   ApplicationCommandAutocompleteResult = 8,
+  /** Open a form. */
+  Modal = 9,
 }
 
 /** One value an option can take. */
@@ -197,15 +208,37 @@ export interface GatewayInteractionCreateData {
   member?: APIInteractionMember;
   /** What the bot may do in the room, a decimal string (in a space). */
   app_permissions?: string;
-  /** The command and what was filled in. */
-  data: {
-    id: Snowflake;
-    name: string;
-    type: ApplicationCommandType;
-    options?: APIInteractionDataOption[];
-    target_id?: Snowflake;
-    resolved?: APIInteractionResolved;
-  };
+  /** What was used and filled in; which fields it has depends on the type of the interaction. */
+  data: APIInteractionData;
+  /**
+   * The message a button or menu was on. Of an ephemeral one only its id, room and components, and
+   * with a form only its id and room.
+   */
+  message?: Partial<APIInteractionMessage> & { id: Snowflake };
+}
+
+/** `data` of an interaction. */
+export interface APIInteractionData {
+  /** The command's id. */
+  id?: Snowflake;
+  /** The command's name. */
+  name?: string;
+  /** What kind of command. */
+  type?: ApplicationCommandType;
+  /** What was filled in. */
+  options?: APIInteractionDataOption[];
+  /** What a menu command was used on. */
+  target_id?: Snowflake;
+  /** What the ids stand for. */
+  resolved?: APIInteractionResolved;
+  /** Of the button, menu or form. */
+  custom_id?: string;
+  /** What was used: a button, or which kind of menu. */
+  component_type?: ComponentType;
+  /** What was picked in a menu. */
+  values?: string[];
+  /** What was written in a form: each input's `custom_id` and `value`. */
+  components?: { type: ComponentType.ActionRow; components: Pick<APITextInputComponent, 'type' | 'custom_id' | 'value'>[] }[];
 }
 
 /** `interaction` on a message that answers a command. */
@@ -228,6 +261,8 @@ export interface APIInteractionResponseData {
   plaintext?: string;
   /** Embeds. */
   embeds?: APIEmbed[];
+  /** Buttons and menus. */
+  components?: APIActionRow[];
   /** Uploaded attachment ids (not on an ephemeral answer). */
   attachments?: Snowflake[];
   /** Only the person who used the command sees it. */
@@ -238,8 +273,8 @@ export interface APIInteractionResponseData {
 export interface RESTPostAPIInteractionCallbackJSONBody {
   /** {@link InteractionResponseType}. */
   type: InteractionResponseType;
-  /** The message, or the suggestions. */
-  data?: APIInteractionResponseData & { choices?: APIApplicationCommandOptionChoice[] };
+  /** The message, the suggestions or the form. */
+  data?: (APIInteractionResponseData & { choices?: APIApplicationCommandOptionChoice[] }) | APIModal;
 }
 
 /** An answer as the bot gets it back. */

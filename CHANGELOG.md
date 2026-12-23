@@ -22,6 +22,19 @@ Commands need an instance that supports them.
 - `client.application` has `commands` beside `id`.
 - The commands example and guide.
 
+### Buttons, menus and forms
+
+- `components` on `send()`, `reply()`, `edit()` and every answer to an interaction, and
+  `message.components`; `ActionRowBuilder`, `ButtonBuilder`, `StringSelectMenuBuilder`,
+  `UserSelectMenuBuilder`, `RoleSelectMenuBuilder`, `MentionableSelectMenuBuilder` and
+  `RoomSelectMenuBuilder`.
+- `ButtonInteraction` and `SelectMenuInteraction` (`update()`, `deferUpdate()`), and
+  `ModalSubmitInteraction` with `fields`; `interaction.showModal()` with `ModalBuilder` and
+  `TextInputBuilder`.
+- `message.createMessageComponentCollector()`, `message.awaitMessageComponent()` and
+  `interaction.awaitModalSubmit()`.
+- The buttons example.
+
 ## 2.1.1-beta.2 (2026-12-23)
 
 ### Voice

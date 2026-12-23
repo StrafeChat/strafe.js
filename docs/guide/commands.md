@@ -76,6 +76,8 @@ MessageFlags.Ephemeral` works too). It is stored nowhere and is gone when they r
 files, and it is changed only with `editReply()` and `deleteReply()`, not with `message.edit()`. After
 `deferReply({ ephemeral: true })` the answer is ephemeral as well.
 
+An answer can have [buttons and menus](./components.md), and a command can open a [form](./components.md#forms).
+
 ## Autocomplete
 
 ```ts
@@ -95,6 +97,5 @@ command comes.
 
 ## Where commands do not work
 
-End-to-end encrypted rooms: the bot could neither answer there nor be told what was said. Buttons,
-select menus and modals do not exist yet. Someone on another instance needs both instances to support
-commands.
+End-to-end encrypted rooms: the bot could neither answer there nor be told what was said. Someone on
+another instance needs both instances to support commands.

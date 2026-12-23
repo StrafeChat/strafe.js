@@ -160,7 +160,7 @@ export class MessageManager<InSpace extends boolean = boolean> extends CachedMan
   }
 
   /**
-   * Edits a message (your own; text and embeds only).
+   * Edits a message (your own; text, embeds and components only).
    *
    * @param message - The message or id.
    * @param options - Text or {@link MessageEditOptions}.

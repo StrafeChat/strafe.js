@@ -4,6 +4,7 @@ import type { ThreadCreateOptions } from '../managers/ThreadManager.js';
 import { Routes } from '../rest/Routes.js';
 import type { APIMessage, MessageSystemPayloads, MessageSystemType } from '../types/api/message.js';
 import type { ApplicationCommandType } from '../types/api/command.js';
+import type { APIActionRow } from '../types/api/component.js';
 import type { APIMasquerade } from '../types/api/webhook.js';
 import { RoomType } from '../types/api/room.js';
 import { Collection } from '../util/Collection.js';
@@ -17,6 +18,9 @@ import { Base } from './Base.js';
 import { Embed } from './Embed.js';
 import type { EmojiIdentifierResolvable } from './Emoji.js';
 import { MessageMentions } from './MessageMentions.js';
+import type { AwaitMessageComponentOptions, MessageComponentCollectorOptions } from './InteractionCollector.js';
+import { InteractionCollector, awaitMessageComponent } from './InteractionCollector.js';
+import type { MessageComponentInteraction } from './Interaction.js';
 import type { MessageEditOptions, MessageReplyOptions } from './MessagePayload.js';
 import type { MessageReaction } from './MessageReaction.js';
 import type { AwaitReactionsOptions, ReactionCollectorOptions } from './ReactionCollector.js';
@@ -115,6 +119,8 @@ export class Message<InSpace extends boolean = boolean> extends Base {
   declare public encrypted: boolean;
   /** Embeds. */
   declare public embeds: Embed[];
+  /** Rows of buttons and menus, in wire form; `ButtonBuilder.from()` and `StringSelectMenuBuilder.from()` take what is in them. */
+  declare public components: APIActionRow[];
   /** Files. */
   declare public attachments: Collection<Snowflake, Attachment>;
   /** Mentions. */
@@ -167,6 +173,7 @@ export class Message<InSpace extends boolean = boolean> extends Base {
     this.content = null;
     this.encrypted = false;
     this.embeds = [];
+    this.components = [];
     this.attachments = new Collection();
     this.mentions = new MessageMentions(this, {});
     this.reference = null;
@@ -216,6 +223,7 @@ export class Message<InSpace extends boolean = boolean> extends Base {
       // A reduced system notice: no text at all.
       this.content = '';
     }
+    if (data.components !== undefined) this.components = data.components;
     if (data.embeds !== undefined) {
       const api = this.client.rest.api;
       this.embeds = data.embeds.map((embed) => {
@@ -444,7 +452,7 @@ export class Message<InSpace extends boolean = boolean> extends Base {
   }
 
   /**
-   * Edits the message (only your own; only text and embeds).
+   * Edits the message (only your own; only text, embeds and components).
    *
    * @param options - Text or {@link MessageEditOptions}.
    */
@@ -466,6 +474,31 @@ export class Message<InSpace extends boolean = boolean> extends Base {
    */
   public react(emoji: EmojiIdentifierResolvable): Promise<MessageReaction> {
     return (this.room).messages.react(this.id, emoji);
+  }
+
+  /**
+   * Collects what is pressed on this message, like discord.js's `createMessageComponentCollector()`.
+   *
+   * @param options - Filter, `componentType`, `max`, `time`...
+   */
+  public createMessageComponentCollector(options: MessageComponentCollectorOptions = {}): InteractionCollector {
+    return new InteractionCollector(this, options);
+  }
+
+  /**
+   * Waits for the first press on this message, like discord.js's `awaitMessageComponent()`. Rejects
+   * when the time is over or the message is deleted.
+   *
+   * @param options - Filter, `componentType`, `time`...
+   * @example
+   * ```ts
+   * const question = await interaction.reply({ content: 'Sure?', components: [row] });
+   * const press = await question.awaitMessageComponent({ filter: (p) => p.user.id === interaction.user.id, time: 30_000 });
+   * await press.update({ content: press.customId === 'yes' ? 'Done.' : 'Left as it was.', components: [] });
+   * ```
+   */
+  public awaitMessageComponent(options: AwaitMessageComponentOptions = {}): Promise<MessageComponentInteraction> {
+    return awaitMessageComponent(this, options);
   }
 
   /**
@@ -565,6 +598,7 @@ export class Message<InSpace extends boolean = boolean> extends Base {
       roomId: this.roomId,
       spaceId: this.spaceId,
       embeds: this.embeds.map((embed) => embed.toJSON()),
+      components: this.components,
       attachments: [...this.attachments.values()].map((a) => a.toJSON()),
       reactions: this.reactions.toJSON(),
       masquerade: this.masquerade === null ? null : { ...this.masquerade, via: this.masquerade.via?.id ?? null },

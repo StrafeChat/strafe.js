@@ -70,7 +70,7 @@ builders and method names. The vocabulary changes, and a few options go away.
 | `Events.WebhooksUpdate` | `Events.WebhooksUpdate` (`'webhooksUpdate'`, with the room) |
 | none | `Events.BridgeCreate`, `BridgeUpdate`, `BridgeDelete`, and the bridge feed: `BridgeMessageCreate`, `BridgeMessageUpdate`, `BridgeMessageDelete`, `BridgeReactionAdd`, `BridgeReactionRemove`, `BridgeOptOut`, `BridgePuppetBlock`, `BridgePuppetUnblock` ([Bridges](./bridges.md#the-feed)) |
 | `Events.GuildBanAdd`, `GuildBanRemove`, `InviteCreate`... | none |
-| `Events.InteractionCreate` | `Events.InteractionCreate`, for commands and autocomplete ([Commands](./commands.md)) |
+| `Events.InteractionCreate` | `Events.InteractionCreate`, for [commands](./commands.md) and [buttons, menus and forms](./components.md) |
 
 Unchanged: `MessageCreate`, `MessageUpdate`, `MessageDelete`,
 `MessageReactionAdd`, `MessageReactionRemove`, `TypingStart`, `ThreadCreate`, `ThreadUpdate`,
@@ -89,6 +89,16 @@ discord.js, with these differences:
 | `setDMPermission`, `setContexts` | `setPMPermission` |
 | `interaction.guild`, `channel`, `inGuild()` | `interaction.space`, `room`, `inSpace()` |
 | `reply()` returns a callback response, or a message with `withResponse` | `reply()` returns the message |
+
+Buttons, select menus and modals keep their builders too:
+
+| discord.js | strafe.js |
+| --- | --- |
+| `ChannelSelectMenuBuilder`, `addChannelTypes` | `RoomSelectMenuBuilder`, `setRoomTypes` |
+| `StringSelectMenuInteraction`, `UserSelectMenuInteraction`… | One `SelectMenuInteraction` with `values`, `users`, `members`, `roles` and `rooms` |
+| `message.components` holds structures | Wire data; `ButtonBuilder.from()` and `StringSelectMenuBuilder.from()` take it |
+| `setDefaultUsers`, Components V2 (containers, sections…) | none |
+| A message of components only | They go beside a text, embed or file |
 
 ## Permissions
 
@@ -134,7 +144,7 @@ sends; elsewhere use `escapeMentions()`. Passing any of these to the client emit
 
 ## What does not exist
 
-No buttons, select menus or modals, no per-space commands, no outgoing webhooks, followed announcements, stickers, polls, scheduled
+No per-space commands, no outgoing webhooks, followed announcements, stickers, polls, scheduled
 events, stage or forum rooms, crossposting or voice joining. Bots are never in group PMs, and
 `client.users.fetch()` only finds the bot itself. See [Limits and differences](./limits.md).
 

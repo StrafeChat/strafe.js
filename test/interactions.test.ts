@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { ContextMenuCommandBuilder, SlashCommandBuilder } from '../src/builders/CommandBuilders.js';
+import {
+  ActionRowBuilder,
+  ButtonBuilder,
+  ModalBuilder,
+  RoomSelectMenuBuilder,
+  StringSelectMenuBuilder,
+  StringSelectMenuOptionBuilder,
+  TextInputBuilder,
+} from '../src/builders/ComponentBuilders.js';
+import { Events } from '../src/client/ClientEvents.js';
 import { ErrorCodes } from '../src/errors/ErrorCodes.js';
-import type { AutocompleteInteraction, ChatInputCommandInteraction, MessageContextMenuCommandInteraction, UserContextMenuCommandInteraction } from '../src/structures/Interaction.js';
+import type { ButtonInteraction, ModalSubmitInteraction, SelectMenuInteraction, AutocompleteInteraction, ChatInputCommandInteraction, MessageContextMenuCommandInteraction, UserContextMenuCommandInteraction } from '../src/structures/Interaction.js';
 import { MessageFlags, createInteraction } from '../src/structures/Interaction.js';
 import type { TextRoom } from '../src/structures/rooms/TextRoom.js';
 import type { GatewayInteractionCreateData } from '../src/types/api/command.js';
 import { ApplicationCommandType } from '../src/types/api/command.js';
+import { ButtonStyle, ComponentType, TextInputStyle } from '../src/types/api/component.js';
+import { RoomType } from '../src/types/api/room.js';
 import { PermissionFlagsBits } from '../src/util/PermissionsBitField.js';
 import { BOT_ID, MOD_ROLE_ID, OWNER_ID, PM_ID, SPACE_ID, TEXT_ID, message, role, setup } from './helpers.js';
 
@@ -232,6 +244,137 @@ describe('interactions', () => {
   it('works in a PM, and ignores kinds it does not know', () => {
     const { interaction } = use({}, { room_id: PM_ID, space_id: undefined, member: undefined, app_permissions: undefined });
     expect([interaction?.member, interaction?.space, interaction?.memberPermissions]).toEqual([null, null, null]);
-    expect(use({}, { type: 3 }).interaction).toBeNull();
+    expect(use({}, { type: 9 }).interaction).toBeNull();
+  });
+});
+
+const button = (id: string) => new ButtonBuilder().setCustomId(id).setLabel(id);
+const SOURCE = '1320000000000000009';
+const press = (data: Wire, extra: Wire = {}) =>
+  use({ id: undefined, name: undefined, type: undefined, ...data }, { type: 3, message: message(SOURCE, { sender_id: BOT_ID, plaintext: 'panel', components: [new ActionRowBuilder().addComponents(button('go')).toJSON()] }), ...extra });
+
+describe('component builders', () => {
+  it('builds buttons, menus and forms', () => {
+    const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+      button('a').setStyle(ButtonStyle.Danger).setEmoji('<:leaf:2100000000000000001>'),
+      new ButtonBuilder().setStyle(ButtonStyle.Link).setURL('https://example.com/').setEmoji('👋'),
+    );
+    expect(row.toJSON()).toEqual({
+      type: 1,
+      components: [
+        { type: 2, custom_id: 'a', label: 'a', style: 4, emoji: 'custom:2100000000000000001' },
+        { type: 2, style: 5, url: 'https://example.com/', emoji: '👋' },
+      ],
+    });
+    const menu = new StringSelectMenuBuilder()
+      .setCustomId('m')
+      .setMaxValues(2)
+      .addOptions({ label: 'One', value: '1', emoji: '🌱' }, new StringSelectMenuOptionBuilder().setLabel('Two').setValue('2').setDefault());
+    expect(menu.toJSON()).toEqual({ type: 3, custom_id: 'm', max_values: 2, options: [{ label: 'One', value: '1', emoji: '🌱' }, { label: 'Two', value: '2', default: true }] });
+    expect(StringSelectMenuBuilder.from(menu.toJSON()).setDisabled().toJSON()).toEqual({ ...menu.toJSON(), disabled: true });
+    expect(new RoomSelectMenuBuilder().setCustomId('r').setRoomTypes(RoomType.SpaceText).toJSON()).toEqual({ type: 8, custom_id: 'r', room_types: [3] });
+    const form = new ModalBuilder()
+      .setCustomId('f')
+      .setTitle('Tell us')
+      .addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(new TextInputBuilder().setCustomId('t').setLabel('What?').setStyle(TextInputStyle.Paragraph).setRequired(false)));
+    expect(form.toJSON()).toEqual({ custom_id: 'f', title: 'Tell us', components: [{ type: 1, components: [{ type: 4, custom_id: 't', label: 'What?', style: 2, required: false }] }] });
+  });
+
+  it('refuses what the server would', () => {
+    expect(() => new ButtonBuilder().setCustomId('a').toJSON()).toThrow(/label/);
+    expect(() => new ButtonBuilder().setLabel('a').toJSON()).toThrow(/custom id/);
+    expect(() => button('a').setStyle(ButtonStyle.Link).toJSON()).toThrow(/URL/);
+    expect(() => new ActionRowBuilder().addComponents(button('a'), new RoomSelectMenuBuilder().setCustomId('r')).toJSON()).toThrow(/row/);
+    expect(() => new StringSelectMenuBuilder().setCustomId('m').toJSON()).toThrow(/choice/);
+    expect(() => new ButtonBuilder().setLabel('x'.repeat(81))).toThrow(/80/);
+    expect(() => new ModalBuilder().setCustomId('f').setTitle('t').toJSON()).toThrow(/rows/);
+  });
+});
+
+describe('buttons, menus and forms', () => {
+  it('sends and edits components, but not alone', async () => {
+    const { api, room } = slash();
+    const row = new ActionRowBuilder<ButtonBuilder>().addComponents(button('go'));
+    api.on('POST /rooms/:id/messages', answer({ components: [row.toJSON()] })).on('PATCH /rooms/:id/messages/:id', answer({ components: [] }));
+    const sent = await room.send({ content: 'hi', components: [row] });
+    expect(api.last().body).toEqual({ plaintext: 'hi', components: [row.toJSON()] });
+    expect(sent.components).toEqual([row.toJSON()]);
+    await sent.edit({ components: null });
+    expect(api.last().body).toEqual({ components: [] });
+    expect(sent.components).toEqual([]);
+    await expect(room.send({ components: [row] })).rejects.toMatchObject({ code: ErrorCodes.MessageEmpty });
+  });
+
+  it('changes the message that was pressed', async () => {
+    const { api, interaction, room } = press({ custom_id: 'go', component_type: 2 });
+    const pressed = interaction as ButtonInteraction;
+    expect(pressed.isButton() && pressed.isMessageComponent() && pressed.isRepliable() && !pressed.isAnySelectMenu() && !pressed.isCommand()).toBe(true);
+    expect([pressed.customId, pressed.message.content, room.messages.cache.has(SOURCE)]).toEqual(['go', 'panel', true]);
+    api.on('POST /interactions/:id/callback', message(SOURCE, { sender_id: BOT_ID, plaintext: 'closed', components: [] })).on('PATCH /interactions/:id/messages/@original', message(SOURCE, { sender_id: BOT_ID, plaintext: 'open' }));
+    expect(await pressed.update({ content: 'closed', components: [] })).toBe(pressed.message);
+    expect(api.last().body).toEqual({ type: 7, data: { plaintext: 'closed', components: [] } });
+    expect(pressed.message.content).toBe('closed');
+    await pressed.editReply('open');
+    expect(api.last().body).toEqual({ plaintext: 'open' });
+    await expect(pressed.reply('x')).rejects.toMatchObject({ code: ErrorCodes.InteractionAlreadyReplied });
+  });
+
+  it('defers without a word, and edits or follows up later', async () => {
+    const { api, interaction } = press({ custom_id: 'go', component_type: 2 });
+    const pressed = interaction as ButtonInteraction;
+    api.on('POST /interactions/:id/callback', undefined).on('PATCH /interactions/:id/messages/@original', message(SOURCE)).on('POST /interactions/:id/messages', answer());
+    await pressed.deferUpdate();
+    expect(api.last().body).toEqual({ type: 6, data: {} });
+    expect([pressed.deferred, pressed.replied]).toEqual([true, false]);
+    await pressed.followUp({ content: 'psst', ephemeral: true }).catch(() => undefined);
+    expect(api.last().body).toEqual({ plaintext: 'psst', ephemeral: true });
+    await pressed.editReply({ components: [] });
+    expect(api.last().body).toEqual({ components: [] });
+  });
+
+  it('keeps an ephemeral source out of the cache', () => {
+    const { interaction, room } = press({ custom_id: 'go', component_type: 2 }, { message: { id: SOURCE, room_id: TEXT_ID, ephemeral: true, components: [] } });
+    expect((interaction as ButtonInteraction).message).toMatchObject({ id: SOURCE, ephemeral: true, content: null });
+    expect(room.messages.cache.has(SOURCE)).toBe(false);
+  });
+
+  it('gives what was picked in a menu', () => {
+    const { interaction, client } = press({
+      custom_id: 'who',
+      component_type: 7,
+      values: [OWNER_ID, MOD_ROLE_ID],
+      resolved: { users: { [OWNER_ID]: { ...alice, id: OWNER_ID } }, members: { [OWNER_ID]: { role_ids: [], nickname: '', permissions: '1' } }, roles: { [MOD_ROLE_ID]: role(MOD_ROLE_ID, 2, 0) } },
+    });
+    const picked = interaction as SelectMenuInteraction;
+    expect(picked.isAnySelectMenu() && !picked.isStringSelectMenu() && !picked.isButton()).toBe(true);
+    expect(picked.componentType).toBe(ComponentType.MentionableSelect);
+    expect(picked.values).toEqual([OWNER_ID, MOD_ROLE_ID]);
+    expect([picked.users.first(), picked.members.first()?.id, picked.roles.first()?.id, picked.rooms.size]).toEqual([client.users.cache.get(OWNER_ID), OWNER_ID, MOD_ROLE_ID, 0]);
+  });
+
+  it('opens a form and reads it', async () => {
+    const { api, interaction } = slash();
+    api.on('POST /interactions/:id/callback', undefined);
+    const form = new ModalBuilder().setCustomId('f').setTitle('T').addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(new TextInputBuilder().setCustomId('t').setLabel('L')));
+    await interaction.showModal(form);
+    expect(api.last().body).toEqual({ type: 9, data: form.toJSON() });
+    await expect(interaction.reply('x')).rejects.toMatchObject({ code: ErrorCodes.InteractionAlreadyReplied });
+    const sent = press({ custom_id: 'f', components: [{ type: 1, components: [{ type: 4, custom_id: 't', value: 'hey' }] }] }, { type: 5, message: undefined }).interaction as ModalSubmitInteraction;
+    expect(sent.isModalSubmit() && sent.isRepliable() && !sent.isFromMessage()).toBe(true);
+    expect([sent.customId, sent.fields.getTextInputValue('t'), sent.message]).toEqual(['f', 'hey', null]);
+    expect(() => sent.fields.getTextInputValue('nope')).toThrow(/nope/);
+  });
+
+  it('waits for a press and for a form', async () => {
+    const { client, interaction } = press({ custom_id: 'go', component_type: 2 });
+    const pressed = interaction as ButtonInteraction;
+    const waiting = pressed.message.awaitMessageComponent({ filter: (i) => i.customId === 'go', time: 1000 });
+    const other = pressed.message.createMessageComponentCollector({ componentType: ComponentType.StringSelect });
+    client.emit(Events.InteractionCreate, pressed);
+    expect(await waiting).toBe(pressed);
+    expect(other.collected.size).toBe(0);
+    other.stop();
+    await expect(pressed.message.awaitMessageComponent({ time: 5 })).rejects.toThrow(/time/);
+    await expect(pressed.awaitModalSubmit({ time: 5 })).rejects.toThrow(/in time/);
   });
 });

@@ -22,6 +22,7 @@ await message.reply('Got it.');
 | --- | --- |
 | `content` | Up to 4000 Unicode code points. Mentions notify. |
 | `embeds` | Up to 10. Bots only, with Embed Links. |
+| `components` | Up to 5 rows of [buttons or menus](./components.md), beside one of the others. Bots only. |
 | `files` | Up to 10. Needs Attach Files. |
 | `reply` | `{ messageReference }`: a message in the same room, or its id. |
 
@@ -79,8 +80,8 @@ await sent.edit({ embeds: [embed] }); // keeps the text
 await sent.delete();
 ```
 
-Only the author can edit, and only text and embeds. An empty `content` keeps the old text;
-`embeds: []` removes embeds. Check `message.editable` and `message.deletable`.
+Only the author can edit, and only text, embeds and components. An empty `content` keeps the old
+text; `embeds: []` removes embeds, `components: []` buttons and menus. Check `message.editable` and `message.deletable`.
 
 The bot can delete its own messages anywhere. With Manage Messages it can delete others' messages in
 space text rooms and threads, but never in PMs or voice-room chats.

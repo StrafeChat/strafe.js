@@ -124,7 +124,7 @@ export enum Events {
   BridgePuppetBlock = 'bridgePuppetBlock',
   /** Bridge feed: a moderator unblocked a bridged user. */
   BridgePuppetUnblock = 'bridgePuppetUnblock',
-  /** Someone used one of the bot's commands, or is typing an option with autocomplete. */
+  /** Someone used one of the bot's commands, is typing an option with autocomplete, pressed a button or menu, or sent a form. */
   InteractionCreate = 'interactionCreate',
   /** Every gateway frame, raw. */
   Raw = 'raw',

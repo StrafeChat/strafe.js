@@ -7,6 +7,7 @@ import { ErrorCodes } from '../errors/ErrorCodes.js';
 import { StrafeError, StrafeRangeError, StrafeTypeError } from '../errors/StrafeError.js';
 import { Routes } from '../rest/Routes.js';
 import type { RawFile } from '../rest/types.js';
+import type { APIActionRow } from '../types/api/component.js';
 import type { APIAttachment, APIEmbed } from '../types/api/message.js';
 import type { RESTPatchAPIRoomMessageJSONBody, RESTPostAPIRoomMessageJSONBody } from '../types/api/rest.js';
 import { RoomType } from '../types/api/room.js';
@@ -33,6 +34,9 @@ export type EmbedResolvable = APIEmbed | EmbedData | JSONEncodable<APIEmbed>;
  */
 export type FileResolvable = AttachmentBuilder | AttachmentPayload | Attachment | BufferResolvable;
 
+/** A row of buttons or a menu: an {@link ActionRowBuilder}, or wire data such as one of `message.components`. */
+export type ActionRowResolvable = APIActionRow | JSONEncodable<APIActionRow>;
+
 /** A message or its id. */
 export type MessageResolvable = Message | Snowflake;
 
@@ -46,6 +50,8 @@ export interface BaseMessageOptions {
   content?: string | null | undefined;
   /** Embeds (bots only, at most 10, Embed Links permission, rooms that are not end-to-end encrypted). */
   embeds?: readonly EmbedResolvable[] | undefined;
+  /** Buttons and menus (bots only, at most 5 rows), beside a text, embed or file. Not in end-to-end encrypted rooms. */
+  components?: readonly ActionRowResolvable[] | undefined;
   /** Files (at most 10). Each is uploaded to the room first; embeds can show them with `attachment://<name>`. */
   files?: readonly FileResolvable[] | undefined;
 }
@@ -66,8 +72,8 @@ export interface MessageCreateOptions extends BaseMessageOptions {
 export type MessageReplyOptions = BaseMessageOptions;
 
 /**
- * What `message.edit()` takes. Only your own messages can be edited, and only their text and
- * embeds: files cannot be added or removed, and an empty `content` keeps the old text (the text
+ * What `message.edit()` takes. Only your own messages can be edited, and only their text,
+ * embeds and components: files cannot be added or removed, and an empty `content` keeps the old text (the text
  * cannot be cleared).
  */
 export interface MessageEditOptions {
@@ -75,6 +81,8 @@ export interface MessageEditOptions {
   content?: string | null | undefined;
   /** New embeds; `[]` or `null` removes them; `undefined` keeps them. */
   embeds?: readonly EmbedResolvable[] | null | undefined;
+  /** New buttons and menus; `[]` or `null` removes them; `undefined` keeps them. */
+  components?: readonly ActionRowResolvable[] | null | undefined;
 }
 
 /** A prepared message: the JSON body and the files still to upload. */
@@ -100,6 +108,16 @@ export function resolveEmbeds(embeds: readonly EmbedResolvable[]): APIEmbed[] {
   });
   validateEmbeds(out);
   return out;
+}
+
+/**
+ * Turns rows of any accepted form into wire rows.
+ *
+ * @param rows - The rows, at most 5.
+ */
+export function resolveComponents(rows: readonly ActionRowResolvable[]): APIActionRow[] {
+  if (rows.length > 5) throw new StrafeRangeError(ErrorCodes.InvalidArgument, 'A message has at most 5 rows of components.');
+  return rows.map((row) => (isJSONEncodable<APIActionRow>(row) ? row.toJSON() : row));
 }
 
 /**
@@ -141,6 +159,7 @@ export function resolveMessageCreate(client: Client, options: string | MessageCr
     body.plaintext = content;
   }
   if (data.embeds && data.embeds.length > 0) body.embeds = resolveEmbeds(data.embeds);
+  if (data.components && data.components.length > 0) body.components = resolveComponents(data.components);
   const files = (data.files ?? []).map(describeFile);
   if (files.length > MaxMessageAttachments) {
     throw new StrafeRangeError(ErrorCodes.MessageTooLarge, `${files.length} files (at most ${MaxMessageAttachments})`);
@@ -163,7 +182,7 @@ export function resolveMessageEdit(client: Client, options: string | MessageEdit
   const data: MessageEditOptions = typeof options === 'string' ? { content: options } : options;
   warnAllowedMentions(client, data);
   if ('files' in data || 'attachments' in data) {
-    throw new StrafeError(ErrorCodes.Unsupported, 'Changing the files of a sent message', 'only the text and embeds can be edited');
+    throw new StrafeError(ErrorCodes.Unsupported, 'Changing the files of a sent message', 'only the text, embeds and components can be edited');
   }
   const body: RESTPatchAPIRoomMessageJSONBody = {};
   if (data.content !== undefined && data.content !== null && data.content !== '') {
@@ -173,6 +192,7 @@ export function resolveMessageEdit(client: Client, options: string | MessageEdit
   }
   if (data.embeds === null) body.embeds = [];
   else if (data.embeds !== undefined) body.embeds = data.embeds.length === 0 ? [] : resolveEmbeds(data.embeds);
+  if (data.components !== undefined) body.components = resolveComponents(data.components ?? []);
   return body;
 }
 

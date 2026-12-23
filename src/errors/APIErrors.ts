@@ -8,6 +8,8 @@ import type { RateLimitData, RequestBody } from '../rest/types.js';
 export const APIErrorCodes = {
   /** An embed broke a limit; `error.path` says where. */
   InvalidEmbed: 'invalid_embed',
+  /** A button, menu or form broke a rule; `error.path` says where. */
+  InvalidComponent: 'invalid_component',
   /** The space's verification level refused the message (bots are exempt). Body adds `requirement`, `level`. */
   VerificationLevel: 'verification_level',
   /** Automod refused the message. Body adds `rule` (`repeated` | `invite` | `mentions`). */

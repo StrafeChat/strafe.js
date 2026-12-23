@@ -44,8 +44,9 @@ export interface CollectorEventsMap<V, Extras extends unknown[]> {
 
 /**
  * Collects items from client events until a time, an idle period or a limit is reached. Use
- * {@link MessageCollector} (`room.createMessageCollector()`) and {@link ReactionCollector}
- * (`message.createReactionCollector()`), or their `await*` forms.
+ * {@link MessageCollector} (`room.createMessageCollector()`), {@link ReactionCollector}
+ * (`message.createReactionCollector()`) and {@link InteractionCollector}
+ * (`message.createMessageComponentCollector()`), or their `await*` forms.
  *
  * @remarks
  * Coming from discord.js: the counterpart of its `Collector`.
