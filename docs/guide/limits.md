@@ -18,9 +18,10 @@ arrive, with `message.encrypted === true` and `content === null`. `room.send()`,
 A bot can PM people, as with discord.js: `user.send()` and `member.send()` open the PM and post in it,
 and `user.createPM()` returns the room. A PM with a bot is plaintext, so the person's client marks it
 not end-to-end encrypted. The instance lets a bot start a PM only with someone it shares a space with,
-who has not turned off "Allow PMs from bots", on the bot's own instance, and never with another bot;
-otherwise `createPM()` rejects with a 403 whose message says why. Anyone may open a PM with a bot, and
-the bot can always answer there. A PM with the bot opened before the instance supported bot PMs is
+who has not turned off "Allow PMs from bots", and never with another bot; otherwise `createPM()`
+rejects with a 403 whose message says why. Someone from another instance is asked for there: a 502
+means that instance could not be reached, or is too old to take PMs with bots from other instances.
+Anyone may open a PM with a bot, and the bot can always answer there. A PM with the bot opened before the instance supported bot PMs is
 still encrypted until either side opens it again (`createPM({ force: true })`); until then sending
 rejects with `PMsEncrypted`. Bots are never in group PMs.
 
@@ -42,7 +43,7 @@ rejects with `PMsEncrypted`. Bots are never in group PMs.
 | `space.memberCount` | Use `space.members.cache.size` after `space.members.fetch()`, or `invite.memberCount`. |
 | `client.application.fetch()`, owner, commands | `client.application` is only `{ id }`, the bot's user id. |
 | Crossposting, stickers, polls, scheduled events, stage rooms, forum rooms | Not on Strafe. |
-| Voice in PM calls, in spaces hosted on another instance, video, receiving audio | A bot joins voice rooms of spaces on its own instance and plays audio ([Voice and music bots](./voice.md)). |
+| Voice in PM calls, video, receiving audio | A bot joins voice rooms of spaces and plays audio ([Voice and music bots](./voice.md)). |
 
 ## Things that work differently
 

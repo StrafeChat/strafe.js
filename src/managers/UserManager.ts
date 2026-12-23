@@ -88,8 +88,9 @@ export class UserManager extends CachedManager<Snowflake, User, UserResolvable> 
 
   /**
    * Opens (or returns) the PM with a user (`POST /rooms`). A PM with a bot is plaintext. The server
-   * lets a bot start one only with someone it shares a space with who allows PMs from bots, on its
-   * own instance, and never with another bot; otherwise this rejects with a 403 saying why.
+   * lets a bot start one only with someone it shares a space with who allows PMs from bots, and
+   * never with another bot; otherwise this rejects with a 403 saying why. For someone from another
+   * instance theirs decides: a 502 means it could not be reached, or is too old to.
    *
    * @param user - The user.
    * @param options - `force` asks the server even when a PM is cached.

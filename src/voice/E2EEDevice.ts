@@ -47,6 +47,8 @@ export interface DecryptedToDevice {
 export class E2EEDevice {
   /** Engine-side ids (`@id:domain`) of users the instance names by a local shadow id. */
   private readonly fids = new Map<Snowflake, string>();
+  /** Engine-side ids (`!id:domain`) of rooms hosted on another instance. */
+  private readonly roomFids = new Map<Snowflake, string>();
   private readonly handlers = new Set<(event: DecryptedToDevice) => void>();
   private otkCounts = new Map<string, number>();
   private lastDeviceListRefresh = 0;
@@ -88,9 +90,21 @@ export class E2EEDevice {
     return this.fids.get(userId) ?? `@${userId}:${this.server}`;
   }
 
-  /** The engine's name for a room hosted here. */
+  /** The engine's name for a room: its host's, when the space is on another instance. */
   public roomFid(roomId: Snowflake): string {
-    return `!${roomId}:${this.server}`;
+    return this.roomFids.get(roomId) ?? `!${roomId}:${this.server}`;
+  }
+
+  /**
+   * Remembers what a mirrored room is called where it is hosted, the name every instance's
+   * clients put in a call key.
+   *
+   * @param roomId - This instance's id for it.
+   * @param originDomain - The hosting instance.
+   * @param originId - Its id there.
+   */
+  public learnRoom(roomId: Snowflake, originDomain?: string, originId?: Snowflake): void {
+    if (originDomain && originId) this.roomFids.set(roomId, `!${originId}:${originDomain}`);
   }
 
   /**
@@ -223,18 +237,24 @@ export class E2EEDevice {
 
   /**
    * Olm-encrypts an event to every device of these users and sends it. A device that cannot be
-   * reached is skipped: that participant cannot hear the bot, which their client shows.
+   * reached is skipped: that participant cannot hear the bot until a later send reaches it.
    *
    * @param type - The inner event type.
    * @param content - The event content.
    * @param userIds - Local user ids of the recipients.
-   * @returns How many devices it went to.
+   * @param fresh - Ask for everyone's device list again, however recently that was done.
+   * @returns How many devices it went to, and the recipients none of whose devices got it.
    */
-  public async sendEncrypted(type: string, content: Record<string, unknown>, userIds: readonly Snowflake[]): Promise<number> {
-    if (this.closed || userIds.length === 0) return 0;
+  public async sendEncrypted(
+    type: string,
+    content: Record<string, unknown>,
+    userIds: readonly Snowflake[],
+    fresh = false,
+  ): Promise<{ devices: number; unreached: Snowflake[] }> {
+    if (this.closed || userIds.length === 0) return { devices: 0, unreached: [] };
     const { UserId, RequestType } = this.lib;
     const fids = [...new Set(userIds.map((u) => this.fidOf(u)))];
-    if (Date.now() - this.lastDeviceListRefresh > DEVICE_LIST_REFRESH_MS) {
+    if (fresh || Date.now() - this.lastDeviceListRefresh > DEVICE_LIST_REFRESH_MS) {
       this.lastDeviceListRefresh = Date.now();
       await this.machine.markAllTrackedUsersAsDirty();
     }
@@ -254,19 +274,21 @@ export class E2EEDevice {
         const id = device.deviceId.toString();
         if (fid === this.machine.userId.toString() && id === this.deviceId) continue;
         try {
-          (messages[fid] ??= {})[id] = JSON.parse(await device.encryptToDeviceEvent(type, content));
+          const encrypted: unknown = JSON.parse(await device.encryptToDeviceEvent(type, content));
+          (messages[fid] ??= {})[id] = encrypted;
           count++;
         } catch (error) {
           this.client.emit('debug', `[voice] could not encrypt to ${fid} ${id}: ${String(error)}`);
         }
       }
     }
-    if (count === 0) return 0;
+    const unreached = userIds.filter((u) => messages[this.fidOf(u)] === undefined);
+    if (count === 0) return { devices: 0, unreached };
     await this.client.rest.put(Routes.sendToDevice('m.room.encrypted', txnId()), {
       body: { messages },
       query: { sender_device_id: this.deviceId },
     });
-    return count;
+    return { devices: count, unreached };
   }
 
   /** Deletes the device and frees the engine. Safe to call twice. */

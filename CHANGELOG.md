@@ -19,9 +19,12 @@ voice join and do not let people's clients exchange keys with a bot.
   `VoiceConnection` (`destroy()`, `setSelfState()`, `stateChange`/`keyRotated`/`warn`/`error`
   events), `AudioPlayer` (`play()`, `pause()`, `resume()`, `stop()`, `idle`/`playing`/`error`
   events) and `createAudioResource()` (ffmpeg-decoded files and streams, or raw 48 kHz PCM, with
-  live volume). Bots join space voice rooms on their own instance and play audio, end-to-end
+  live volume). Bots join space voice rooms and play audio, end-to-end
   encrypted like every call: the connection has its own Olm device, sends its per-sender media key
   to everyone in the room, installs theirs, and rotates its key whenever someone joins or leaves.
+- Voice rooms of spaces hosted on another instance, when the bot's own instance runs equinox from
+  2026-12-23 or later: keys name the room and the people as every instance does, and a key that
+  reached none of someone's devices is sent again for a while.
 - Optional peer dependencies `@livekit/rtc-node` and `@matrix-org/matrix-sdk-crypto-wasm`, needed
   only by the voice entry point; the main package still has no runtime dependencies.
 - `Routes.roomVoiceJoin()`, `voiceLeave()`, `voiceState()` and the `/devices` routes.

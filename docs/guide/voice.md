@@ -106,10 +106,12 @@ connection ends.
 
 ## Where a bot can join
 
-- Voice rooms of spaces hosted on the bot's own instance, if its roles allow **Connect** (and
-  **Speak**, to be heard). The bot counts toward the room's user limit.
-- Not PM calls, and not voice rooms of a space hosted on another instance (the instance answers
-  `403` with code `bot_voice_room`).
+- Voice rooms of any space it is in, if its roles allow **Connect** (and **Speak**, to be heard). The
+  bot counts toward the room's user limit.
+- For a space hosted on another instance, the call runs on that instance's media server and the bot
+  connects to it directly, so its address must be reachable from where the bot runs. This needs the
+  bot's own instance to run equinox from 2026-12-23 or later.
+- Not PM calls (the instance answers `403` with code `bot_voice_room`).
 
 A moderator can mute, deafen, move or disconnect a bot like anyone else. When the bot is
 disconnected or moved, the connection is destroyed (`stateChange` to `destroyed`).
