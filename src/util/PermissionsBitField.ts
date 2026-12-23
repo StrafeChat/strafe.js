@@ -6,7 +6,7 @@ import type { Snowflake } from './Snowflake.js';
  * Discord's (Send Messages is `1n << 1n` here), and some names use Strafe's nouns: `ViewRoom`,
  * `ManageRooms`, `ManageSpace`, `CreateInvite`, `ManageEmojis`, `Video`. Bits are append-only.
  *
- * Bits 31 and up (`ManageWebhooks`, `Masquerade`) do not fit 32-bit maths, which is why the library
+ * Bits 31 and up (`ManageWebhooks`, `Masquerade`, `ManageEvents`) do not fit 32-bit maths, which is why the library
  * writes permission values as decimal strings (the server's full form; a JSON number is read as the
  * legacy 31-bit form and keeps the stored bits above 30).
  */
@@ -84,6 +84,8 @@ export const PermissionFlagsBits = {
    * dropped without Send Messages. Creating a bridge needs it together with Manage Webhooks.
    */
   Masquerade: 1n << 32n,
+  /** Create the space's events, and edit and cancel others' (space). */
+  ManageEvents: 1n << 33n,
 } as const;
 
 /** A permission flag name. */
@@ -125,7 +127,8 @@ const ALL_SPACE =
   F.CreateInvite |
   F.ManageEmojis |
   F.ChangeNickname |
-  F.ManageNicknames;
+  F.ManageNicknames |
+  F.ManageEvents;
 /** What `@everyone` gets in a new space. */
 const DEFAULT_EVERYONE =
   F.ViewRoom |

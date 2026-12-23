@@ -80,7 +80,8 @@ const user = await oauth.fetchUser(tokens);
 | `message.guild`, `message.channel` <!-- terms-ok --> | `message.space`, `message.room` |
 | `Events.GuildMemberAdd` <!-- terms-ok --> | `Events.SpaceMemberAdd` |
 | `PermissionFlagsBits.ViewChannel`, `ManageGuild` <!-- terms-ok --> | `PermissionFlagsBits.ViewRoom`, `ManageSpace` |
-| `GatewayIntentBits`, `Partials`, sharding, slash commands | Not needed, or not on Strafe |
+| `SlashCommandBuilder`, `Events.InteractionCreate` | The same ([Commands](docs/guide/commands.md)) |
+| `GatewayIntentBits`, `Partials`, sharding, buttons and modals | Not needed, or not on Strafe |
 
 The full table, and what works differently, is in [Coming from discord.js](docs/guide/coming-from-discord-js.md).
 
@@ -90,7 +91,7 @@ The full table, and what works differently, is in [Coming from discord.js](docs/
   preview it with `npm run docs:dev`).
 - API reference: generated from the source by TypeDoc (`npm run docs:api`, served at `/api/` on the
   docs site).
-- Examples: [examples/](examples/) (ping-pong, embeds, moderation, reaction roles, OAuth2 login,
+- Examples: [examples/](examples/) (ping-pong, commands, embeds, moderation, reaction roles, OAuth2 login,
   REST only).
 - The protocol itself: every instance serves its developer documentation at `https://<instance>/docs/`.
 - Changes: [CHANGELOG.md](CHANGELOG.md).

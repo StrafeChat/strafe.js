@@ -310,6 +310,17 @@ export const Routes = {
   bridgeBlocks: (bridgeId: Snowflake): RouteLike => path`/bridges/${bridgeId}/blocks`,
   /** `PUT`, `DELETE /bridges/:id/blocks/:puppetId`. */
   bridgeBlock: (bridgeId: Snowflake, puppetId: Snowflake): RouteLike => path`/bridges/${bridgeId}/blocks/${puppetId}`,
+  /** `/applications/:id/commands`: the commands an application declares. */
+  applicationCommands: (applicationId: Snowflake): RouteLike => path`/applications/${applicationId}/commands`,
+  /** `/applications/:id/commands/:id`. */
+  applicationCommand: (applicationId: Snowflake, commandId: Snowflake): RouteLike => path`/applications/${applicationId}/commands/${commandId}`,
+  /** `/interactions/:id/callback`: a bot's first answer. */
+  interactionCallback: (interactionId: Snowflake): RouteLike => path`/interactions/${interactionId}/callback`,
+  /** `/interactions/:id/messages`: further answers. */
+  interactionMessages: (interactionId: Snowflake): RouteLike => path`/interactions/${interactionId}/messages`,
+  /** `/interactions/:id/messages/@original`: the first answer. */
+  interactionOriginal: (interactionId: Snowflake): RouteLike => `${path`/interactions/${interactionId}/messages`}/@original` as RouteLike,
+
   /** `GET`, `PUT /users/@me/bridge-consent`. */
   userBridgeConsent: (): RouteLike => '/users/@me/bridge-consent',
   /** `GET`, `PUT /spaces/:id/members/@me/bridge-consent`. */
@@ -355,7 +366,7 @@ export function routeTemplate(path: string): string {
 }
 
 /**
- * The id a request is queued under: the first id in the path (the room, space, webhook or bridge).
+ * The id a request is queued under: the first id in the path (the room, space, webhook, bridge or interaction).
  * Requests with the same route template and major parameter run one at a time, in order, so
  * messages to one room (or through one webhook or bridge) keep their order while others are not
  * held up.
@@ -363,6 +374,6 @@ export function routeTemplate(path: string): string {
  * @param path - A path relative to the API base.
  */
 export function majorParameter(path: string): string {
-  const match = /^\/(?:rooms|spaces|webhooks|bridges)\/(\d+)/.exec(path);
+  const match = /^\/(?:rooms|spaces|webhooks|bridges|interactions)\/(\d+)/.exec(path);
   return match?.[1] ?? 'global';
 }

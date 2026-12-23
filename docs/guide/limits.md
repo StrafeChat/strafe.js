@@ -31,7 +31,8 @@ rejects with `PMsEncrypted`. Bots are never in group PMs.
 | --- | --- |
 | Gateway intents, `partials` | Not needed. A bot gets every event about what it can see; uncached objects arrive as [partial objects](./events.md#partial-objects). Passing either emits a warning. |
 | Sharding, `ShardingManager`, `shards` | Not needed. One connection carries everything. |
-| Slash commands, context menus, buttons, select menus, modals | Use message commands (`!help`) and reactions. |
+| Buttons, select menus, modals | Not yet. Use [commands](./commands.md) with options, and reactions. |
+| Per-space commands | Commands are the same in every space; each space decides who uses them. |
 | Outgoing webhooks, followed announcements | Only incoming webhooks exist ([Webhooks](./messages.md#webhooks)). A webhook token is never returned by a list or a fetch, only by create and `resetToken()`. |
 | `allowedMentions` (outside webhook sends) | Every mention notifies. Use `escapeMentions()` on text you did not write. Passing the option emits a warning. |
 | Session resume | Every reconnect is a fresh `READY` ([Reconnects](./events.md#reconnects)). |
@@ -41,7 +42,7 @@ rejects with `PMsEncrypted`. Bots are never in group PMs.
 | Audit log reasons | Only bans record a reason. Other `reason` arguments are ignored. |
 | Message links | `message.url` is the room's URL. |
 | `space.memberCount` | Use `space.members.cache.size` after `space.members.fetch()`, or `invite.memberCount`. |
-| `client.application.fetch()`, owner, commands | `client.application` is only `{ id }`, the bot's user id. |
+| `client.application.fetch()`, owner | `client.application` is `{ id, commands }`; the id is the bot's user id. |
 | Crossposting, stickers, polls, scheduled events, stage rooms, forum rooms | Not on Strafe. |
 | Voice in PM calls, video, receiving audio | A bot joins voice rooms of spaces and plays audio ([Voice and music bots](./voice.md)). |
 

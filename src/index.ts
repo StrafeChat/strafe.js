@@ -31,6 +31,7 @@ export * from './types/api/index.js';
 export * from './builders/Colors.js';
 export { EmbedBuilder, EmbedLimits, validateEmbed, validateEmbeds, type EmbedAuthorOptions, type EmbedFooterOptions, type EmbedData } from './builders/EmbedBuilder.js';
 export * from './builders/AttachmentBuilder.js';
+export * from './builders/CommandBuilders.js';
 
 // More utilities
 export * from './util/Options.js';
@@ -82,7 +83,11 @@ export {
   type MessageSystemData,
   type MessageMasquerade,
   type MessageMasqueradeBridge,
+  type MessageInteraction,
 } from './structures/Message.js';
+export { ApplicationCommand } from './structures/ApplicationCommand.js';
+export * from './structures/Interaction.js';
+export { CommandInteractionOptionResolver, type InteractionRoom } from './structures/CommandInteractionOptionResolver.js';
 export { Webhook, type WebhookCreateOptions, type WebhookEditOptions } from './structures/Webhook.js';
 export {
   resolveAllowedMentions,
@@ -166,6 +171,7 @@ export * from './managers/PermissionOverwriteManager.js';
 export * from './managers/ThreadManager.js';
 export * from './managers/ThreadMemberManager.js';
 export * from './managers/VoiceStateManager.js';
+export * from './managers/ApplicationCommandManager.js';
 export * from './managers/BridgeManager.js';
 export * from './managers/BridgePuppetManager.js';
 

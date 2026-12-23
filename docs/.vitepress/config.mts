@@ -32,6 +32,7 @@ const guide = [
       { text: 'Getting started', link: '/guide/getting-started' },
       { text: 'Your first bot', link: '/guide/first-bot' },
       { text: 'Events', link: '/guide/events' },
+      { text: 'Commands', link: '/guide/commands' },
       { text: 'Messages and embeds', link: '/guide/messages' },
       { text: 'Spaces, members and roles', link: '/guide/spaces' },
       { text: 'Permissions', link: '/guide/permissions' },

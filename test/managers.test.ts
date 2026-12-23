@@ -418,7 +418,7 @@ describe('client', () => {
 
   it('has client.application = { id } with the bot id (Strafe uses one id for both)', () => {
     const { client } = setup();
-    expect(client.application).toEqual({ id: BOT_ID });
+    expect(client.application).toMatchObject({ id: BOT_ID });
     expect(client.application).toBe(client.application);
     expect(Object.isFrozen(client.application)).toBe(true);
     expect(JSON.stringify(client)).not.toContain('application');

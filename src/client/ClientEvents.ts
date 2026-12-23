@@ -2,6 +2,7 @@ import type { Collection } from '../util/Collection.js';
 import type { Snowflake } from '../util/Snowflake.js';
 import type { Client } from './Client.js';
 import type { SpaceEmoji } from '../structures/Emoji.js';
+import type { Interaction } from '../structures/Interaction.js';
 import type { Message, PartialMessage } from '../structures/Message.js';
 import type { MessageReaction } from '../structures/MessageReaction.js';
 import type { Presence } from '../structures/Presence.js';
@@ -123,6 +124,8 @@ export enum Events {
   BridgePuppetBlock = 'bridgePuppetBlock',
   /** Bridge feed: a moderator unblocked a bridged user. */
   BridgePuppetUnblock = 'bridgePuppetUnblock',
+  /** Someone used one of the bot's commands, or is typing an option with autocomplete. */
+  InteractionCreate = 'interactionCreate',
   /** Every gateway frame, raw. */
   Raw = 'raw',
   /** Diagnostic messages. */
@@ -305,6 +308,8 @@ export interface ClientEvents {
   bridgePuppetBlock: [details: BridgePuppetBlockDetails];
   /** Bridge feed: a bridged user was unblocked. */
   bridgePuppetUnblock: [details: BridgePuppetBlockDetails];
+  /** A command was used, or an option is being typed. */
+  interactionCreate: [interaction: Interaction];
   /** A raw gateway frame. */
   raw: [packet: unknown];
   /** Diagnostics. */

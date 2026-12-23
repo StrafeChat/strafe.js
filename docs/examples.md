@@ -14,6 +14,13 @@ The smallest bot. Walk-through in [Your first bot](./guide/first-bot.md).
 
 <<< @/../examples/ping-pong.ts
 
+## Commands
+
+Slash commands with typed options and suggestions, an answer only one person sees, and a command in
+the menu of a message.
+
+<<< @/../examples/commands.ts
+
 ## Embeds and files
 
 An embed, a generated file, and an uploaded image inside an embed via `attachment://`.

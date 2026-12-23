@@ -101,6 +101,13 @@ export enum ErrorCodes {
   /** A bridge send needs `externalUser` (`id` and `name`) and `externalMessageId`. */
   BridgeSendInvalid = 'BridgeSendInvalid',
 
+  /** The interaction was answered (or deferred) already: use `followUp()` or `editReply()`. */
+  InteractionAlreadyReplied = 'InteractionAlreadyReplied',
+  /** The interaction was not answered yet: use `reply()` or `deferReply()` first. */
+  InteractionNotReplied = 'InteractionNotReplied',
+  /** A command option is missing, or is of another type than asked for. */
+  CommandOptionInvalid = 'CommandOptionInvalid',
+
   /** The voice module needs an optional package that is not installed. */
   VoiceDependencyMissing = 'VoiceDependencyMissing',
   /** The voice connection was destroyed (left, disconnected, or the client was destroyed). */
@@ -169,6 +176,9 @@ export const ErrorMessages: Record<ErrorCodes, MessageFormatter> = {
   [ErrorCodes.WebhookTokenMissing]:
     'This webhook has no token here: only create and token resets return it. Keep the token (or URL) you got then, reset it, or execute it as the bot that made it.',
   [ErrorCodes.BridgeSendInvalid]: (detail: string) => `Invalid bridge send: ${detail}.`,
+  [ErrorCodes.InteractionAlreadyReplied]: 'This interaction was answered or deferred already. Use followUp() for another message, or editReply() to change the first.',
+  [ErrorCodes.InteractionNotReplied]: 'This interaction was not answered yet. Use reply() or deferReply() first.',
+  [ErrorCodes.CommandOptionInvalid]: (name: string, detail: string) => `Option "${name}" ${detail}.`,
   [ErrorCodes.VoiceDependencyMissing]: (pkg: string) =>
     `Voice needs ${pkg}. Install it beside strafe.js: npm install @livekit/rtc-node @matrix-org/matrix-sdk-crypto-wasm`,
   [ErrorCodes.VoiceConnectionDestroyed]: 'The voice connection was destroyed. Join the room again for a new one.',

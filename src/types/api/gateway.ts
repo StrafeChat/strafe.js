@@ -1,3 +1,4 @@
+import type { GatewayInteractionCreateData } from './command.js';
 import type { Snowflake } from '../../util/Snowflake.js';
 import type { APIActivity, APIPresence, ISO8601Timestamp } from './common.js';
 import type { APIMessage } from './message.js';
@@ -647,6 +648,7 @@ export interface GatewayDispatchDataMap {
   BRIDGE_OPTOUT: GatewayBridgeOptOutData;
   BRIDGE_PUPPET_BLOCK: GatewayBridgePuppetBlockData;
   BRIDGE_PUPPET_UNBLOCK: GatewayBridgePuppetBlockData;
+  INTERACTION_CREATE: GatewayInteractionCreateData;
 }
 
 /**

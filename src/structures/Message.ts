@@ -3,6 +3,7 @@ import { ReactionManager } from '../managers/ReactionManager.js';
 import type { ThreadCreateOptions } from '../managers/ThreadManager.js';
 import { Routes } from '../rest/Routes.js';
 import type { APIMessage, MessageSystemPayloads, MessageSystemType } from '../types/api/message.js';
+import type { ApplicationCommandType } from '../types/api/command.js';
 import type { APIMasquerade } from '../types/api/webhook.js';
 import { RoomType } from '../types/api/room.js';
 import { Collection } from '../util/Collection.js';
@@ -83,6 +84,18 @@ export interface MessageMasquerade {
   lookalike: { id: Snowflake; username: string } | null;
 }
 
+/** The command a message answers. */
+export interface MessageInteraction {
+  /** The interaction id, as the bot that answered knows it. */
+  id: Snowflake;
+  /** What kind of command. */
+  type: ApplicationCommandType;
+  /** The command, with its subcommand (`notes add`). */
+  commandName: string;
+  /** Who used it. */
+  user: User;
+}
+
 /**
  * A message. In an end-to-end encrypted room `content` is `null` and {@link Message.encrypted} is
  * true: a bot has no keys, by design.
@@ -131,6 +144,10 @@ export class Message<InSpace extends boolean = boolean> extends Base {
   declare public webhookId: Snowflake | null;
   /** The name and picture a webhook or bridge posted it under, with its real sender; `null` for ordinary messages. */
   declare public masquerade: MessageMasquerade | null;
+  /** The command it answers and who used it, or `null`. */
+  declare public interaction: MessageInteraction | null;
+  /** Whether only the person who used the command sees it ({@link CommandInteraction.reply}); such a message is kept nowhere. */
+  declare public ephemeral: boolean;
   /** @internal */
   declare public _partial: boolean;
   /** @internal */
@@ -162,6 +179,8 @@ export class Message<InSpace extends boolean = boolean> extends Base {
     this.editedTimestamp = null;
     this.webhookId = null;
     this.masquerade = null;
+    this.interaction = null;
+    this.ephemeral = (data as { ephemeral?: boolean }).ephemeral === true;
     this._partial = data.sender_id === undefined;
     Object.defineProperty(this, '_webhookAuthor', { value: null, enumerable: false, writable: true });
     this._patch(data);
@@ -171,6 +190,10 @@ export class Message<InSpace extends boolean = boolean> extends Base {
   public _patch(data: Partial<APIMessage>): void {
     if (data.webhook_id !== undefined && data.webhook_id !== '') this.webhookId = data.webhook_id;
     if (data.masquerade !== undefined) this.masquerade = this.resolveMasquerade(data.masquerade);
+    if (data.interaction !== undefined) {
+      const { id, type, name, user_id, user } = data.interaction;
+      this.interaction = { id, type, commandName: name, user: this.client.users._add(user ?? { id: user_id }) };
+    }
     if (data.sender_id !== undefined && this.webhookId !== null) {
       // A webhook's or bridged user's `author` is not an account: one webhook posts under many
       // names. It is kept on the message and never put in the user cache.

@@ -4,6 +4,24 @@ All notable changes to `@strafechat/strafe.js`. The project follows
 [semantic versioning](https://semver.org): the public API is what the package root exports and the
 documentation describes; members starting with `_` or marked `@internal` are not covered.
 
+## Next
+
+Commands need an instance that supports them.
+
+### Commands
+
+- `SlashCommandBuilder` and `ContextMenuCommandBuilder`, with typed options, choices, autocomplete,
+  subcommands and default permissions; `client.application.commands` (`set()`, `create()`, `fetch()`,
+  `delete()`).
+- `Events.InteractionCreate` with `ChatInputCommandInteraction`, `UserContextMenuCommandInteraction`,
+  `MessageContextMenuCommandInteraction` (`reply()`, `deferReply()`, `editReply()`, `deleteReply()`,
+  `followUp()`) and `AutocompleteInteraction` (`respond()`). `ephemeral: true` answers only the person
+  who asked.
+- `message.interaction`: the command a message answers.
+- `PermissionFlagsBits.ManageEvents` (`1n << 33n`).
+- `client.application` has `commands` beside `id`.
+- The commands example and guide.
+
 ## 2.1.1-beta.2 (2026-12-23)
 
 ### Voice

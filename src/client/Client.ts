@@ -3,6 +3,7 @@ import { ErrorCodes } from '../errors/ErrorCodes.js';
 import { errorDetails, StrafeError } from '../errors/StrafeError.js';
 import type { ClientWebSocketOptions } from '../gateway/WebSocketManager.js';
 import { Status, WebSocketManager } from '../gateway/WebSocketManager.js';
+import { ApplicationCommandManager } from '../managers/ApplicationCommandManager.js';
 import { BridgeManager } from '../managers/BridgeManager.js';
 import { ClientEmojiManager } from '../managers/ClientEmojiManager.js';
 import { RoomManager } from '../managers/RoomManager.js';
@@ -73,11 +74,13 @@ export interface ClientOptions {
 
 /**
  * The bot's application, as {@link Client.application} gives it. On Strafe a bot's user id is its
- * application's client id, so the id is all there is to know without the developer portal.
+ * application's client id, so besides its commands the id is all there is to know without the developer portal.
  */
 export interface ClientApplication {
   /** The application's client id (the same as the bot's user id). */
   readonly id: Snowflake;
+  /** The commands it declares. */
+  readonly commands: ApplicationCommandManager;
 }
 
 /** {@link ClientOptions} with defaults applied. */
@@ -312,7 +315,7 @@ export class Client<Ready extends boolean = boolean> extends TypedEmitter<Client
   }
 
   /**
-   * The bot's application: `{ id }`, where the id is the bot's user id (Strafe uses one id for
+   * The bot's application: `{ id, commands }`, where the id is the bot's user id (Strafe uses one id for
    * both). `null` before `login()` has verified the token. discord.js names it the same, with more
    * fields.
    *
@@ -324,7 +327,7 @@ export class Client<Ready extends boolean = boolean> extends TypedEmitter<Client
   public get application(): If<Ready, ClientApplication> {
     const id = this._userId;
     if (id === null) return null as If<Ready, ClientApplication>;
-    if (this.#application?.id !== id) this.#application = Object.freeze({ id });
+    if (this.#application?.id !== id) this.#application = Object.freeze({ id, commands: new ApplicationCommandManager(this, id) });
     return this.#application as If<Ready, ClientApplication>;
   }
 

@@ -69,12 +69,26 @@ builders and method names. The vocabulary changes, and a few options go away.
 | `Events.Invalidated` | `Events.Invalidated` (the session was revoked) |
 | `Events.WebhooksUpdate` | `Events.WebhooksUpdate` (`'webhooksUpdate'`, with the room) |
 | none | `Events.BridgeCreate`, `BridgeUpdate`, `BridgeDelete`, and the bridge feed: `BridgeMessageCreate`, `BridgeMessageUpdate`, `BridgeMessageDelete`, `BridgeReactionAdd`, `BridgeReactionRemove`, `BridgeOptOut`, `BridgePuppetBlock`, `BridgePuppetUnblock` ([Bridges](./bridges.md#the-feed)) |
-| `Events.GuildBanAdd`, `GuildBanRemove`, `InviteCreate`, `InteractionCreate`... | none |
+| `Events.GuildBanAdd`, `GuildBanRemove`, `InviteCreate`... | none |
+| `Events.InteractionCreate` | `Events.InteractionCreate`, for commands and autocomplete ([Commands](./commands.md)) |
 
 Unchanged: `MessageCreate`, `MessageUpdate`, `MessageDelete`,
 `MessageReactionAdd`, `MessageReactionRemove`, `TypingStart`, `ThreadCreate`, `ThreadUpdate`,
 `ThreadDelete`, `ThreadMembersUpdate`, `PresenceUpdate`, `UserUpdate`, `VoiceStateUpdate`, `Raw`,
 `Debug`, `Warn`, `Error`.
+
+## Commands
+
+`SlashCommandBuilder`, `ContextMenuCommandBuilder` and the interaction classes work as they do in
+discord.js, with these differences:
+
+| discord.js | strafe.js |
+| --- | --- |
+| `new REST().put(Routes.applicationCommands(id), …)`, `Routes.applicationGuildCommands` | `client.application.commands.set([...])`; commands are the same in every space |
+| `addChannelOption`, `addChannelTypes`, `options.getChannel` | `addRoomOption`, `addRoomTypes`, `options.getRoom` |
+| `setDMPermission`, `setContexts` | `setPMPermission` |
+| `interaction.guild`, `channel`, `inGuild()` | `interaction.space`, `room`, `inSpace()` |
+| `reply()` returns a callback response, or a message with `withResponse` | `reply()` returns the message |
 
 ## Permissions
 
@@ -91,7 +105,8 @@ The bit values differ from Discord's. Always use `PermissionFlagsBits`.
 | `SendMessagesInThreads`, `ManageThreads`, `CreatePublicThreads`, `CreatePrivateThreads` | the same |
 | `ManageWebhooks` | `ManageWebhooks` (`1n << 31n`) |
 | none | `Masquerade` (`1n << 32n`): run a bridge |
-| `ViewAuditLog`, `ModerateMembers`, `UseApplicationCommands`, `SendTTSMessages`, `ManageEvents` | none |
+| `ManageEvents` | `ManageEvents` (`1n << 33n`) |
+| `ViewAuditLog`, `ModerateMembers`, `UseApplicationCommands`, `SendTTSMessages` | none |
 
 Unchanged: `SendMessages`, `ReadMessageHistory`, `AddReactions`, `UseExternalEmojis`,
 `MentionEveryone`, `ManageMessages`, `ManageRoles`, `KickMembers`, `BanMembers`, `Administrator`,
@@ -119,7 +134,7 @@ sends; elsewhere use `escapeMentions()`. Passing any of these to the client emit
 
 ## What does not exist
 
-No interactions (slash commands, buttons, menus, modals), outgoing webhooks, followed announcements, stickers, polls, scheduled
+No buttons, select menus or modals, no per-space commands, no outgoing webhooks, followed announcements, stickers, polls, scheduled
 events, stage or forum rooms, crossposting or voice joining. Bots are never in group PMs, and
 `client.users.fetch()` only finds the bot itself. See [Limits and differences](./limits.md).
 

@@ -1,3 +1,4 @@
+import type { APIMessageInteraction } from './command.js';
 import type { Snowflake } from '../../util/Snowflake.js';
 import type { ISO8601Timestamp } from './common.js';
 import type { APIUser } from './user.js';
@@ -240,6 +241,8 @@ export interface APIMessage {
   webhook_id?: Snowflake;
   /** The identity a webhook or bridge posted it under. */
   masquerade?: APIMasquerade;
+  /** The command it answers. */
+  interaction?: APIMessageInteraction;
 }
 
 /** One pin (`GET /rooms/:id/pins`). */

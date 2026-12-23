@@ -12,3 +12,4 @@ export * from './gateway.js';
 export * from './rest.js';
 export * from './webhook.js';
 export * from './bridge.js';
+export * from './command.js';
