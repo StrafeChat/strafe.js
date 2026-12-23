@@ -252,6 +252,22 @@ describe('driving a bridge', () => {
     expect(api.calls[0]!.query.get('limit')).toBe('2');
   });
 
+  it('continues after a fully filtered backlog page', async () => {
+    const { api, bridge } = await driven();
+    const cursor = '7000000000000000021';
+    const visible = '7000000000000000022';
+    api.on('GET /bridges/:id/messages', ({ query }: { query: URLSearchParams }) => {
+      if (query.get('with_cursor') !== 'true') return [];
+      return query.get('after') === cursor
+        ? { messages: [{ bridge_id: BRIDGE_ID, room_id: TEXT_ID, message: message(visible) }], next_after: null }
+        : { messages: [], next_after: cursor };
+    });
+    const seen: string[] = [];
+    for await (const entry of bridge.backlog({ limit: 2 })) seen.push(entry.message.id);
+    expect(seen).toEqual([visible]);
+    expect(api.calls.map((c) => c.query.get('after'))).toEqual([null, cursor]);
+  });
+
   it('manages puppets and blocks', async () => {
     const { api, client, bridge } = await driven();
     const puppet = {

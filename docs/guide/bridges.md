@@ -169,6 +169,11 @@ for await (const { message, replyExternal } of bridge.backlog({ after: lastCopie
 }
 ```
 
+The iterator skips pages where everyone opted out. For manual pagination use
+`bridge.fetchBacklogPage({ after })` and pass `nextAfter` to the next request, even if
+`messages` is empty. Stop when `nextAfter` is null. Older instances can only advance
+past messages they return.
+
 Strafe has no session resume, so run the backlog after `Events.Reconnected` as well as at startup.
 
 ## Consent

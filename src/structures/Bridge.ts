@@ -697,11 +697,24 @@ export class Bridge extends Base {
    * @param options - Where to start and how many.
    */
   public async fetchBacklog(options: BridgeBacklogOptions = {}): Promise<BridgeFeedMessage[]> {
+    return (await this.fetchBacklogPage(options)).messages;
+  }
+
+  /**
+   * Read one page with its continuation. Follow `nextAfter` even for an empty page:
+   * all messages scanned in that page may have been excluded from the bridge.
+   * Older instances only supply a list, so only visible messages can advance it.
+   */
+  public async fetchBacklogPage(options: BridgeBacklogOptions = {}): Promise<{ messages: BridgeFeedMessage[]; nextAfter: Snowflake | null }> {
     const after = options.after === undefined ? undefined : typeof options.after === 'string' ? options.after : options.after.id;
-    const list = await this.client.rest.get<GatewayBridgeMessageCreateData[]>(Routes.bridgeMessages(this.id), { query: { after, limit: options.limit } });
-    const out: BridgeFeedMessage[] = [];
-    for (const entry of list) out.push(await feedMessage(this.client, entry));
-    return out;
+    type Entries = GatewayBridgeMessageCreateData[];
+    const page = await this.client.rest.get<Entries | { messages: Entries; next_after: Snowflake | null }>(Routes.bridgeMessages(this.id), {
+      query: { after, limit: options.limit, with_cursor: 'true' },
+    });
+    const messages: BridgeFeedMessage[] = [];
+    for (const entry of Array.isArray(page) ? page : page.messages) messages.push(await feedMessage(this.client, entry));
+    const nextAfter = Array.isArray(page) ? messages.at(-1)?.message.id ?? null : page.next_after;
+    return { messages, nextAfter };
   }
 
   /**
@@ -718,10 +731,10 @@ export class Bridge extends Base {
   public async *backlog(options: BridgeBacklogOptions = {}): AsyncGenerator<BridgeFeedMessage, void, undefined> {
     let after = options.after === undefined ? undefined : typeof options.after === 'string' ? options.after : options.after.id;
     for (;;) {
-      const page = await this.fetchBacklog({ after, limit: options.limit });
-      if (page.length === 0) return;
-      for (const entry of page) yield entry;
-      after = page.at(-1)?.message.id;
+      const page = await this.fetchBacklogPage({ after, limit: options.limit });
+      for (const entry of page.messages) yield entry;
+      if (!page.nextAfter || page.nextAfter === after) return;
+      after = page.nextAfter;
     }
   }
 
