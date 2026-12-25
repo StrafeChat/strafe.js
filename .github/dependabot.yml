@@ -4,10 +4,27 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A broken or hijacked release is usually found within days.
+    cooldown:
+      default-days: 7
+    ignore:
+      # Stays on the oldest Node version the library supports.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
-      dev-dependencies:
+      # Merged by dependabot-auto-merge.yml once CI passes, so nothing bigger may join this group.
+      dev-dependencies-patch:
         dependency-type: development
+        update-types: [patch]
+      dev-dependencies-minor:
+        dependency-type: development
+        update-types: [minor]
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
