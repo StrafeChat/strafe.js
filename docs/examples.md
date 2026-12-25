@@ -27,6 +27,13 @@ A sign-up with buttons that count, a menu only one person sees, and a form.
 
 <<< @/../examples/buttons.ts
 
+## HTTP endpoint
+
+A command bot that keeps no connection open. More in
+[Bots without a gateway connection](./guide/http-endpoint.md).
+
+<<< @/../examples/http-endpoint.ts
+
 ## Embeds and files
 
 An embed, a generated file, and an uploaded image inside an embed via `attachment://`.

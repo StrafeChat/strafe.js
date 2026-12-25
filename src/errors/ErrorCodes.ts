@@ -103,6 +103,8 @@ export enum ErrorCodes {
 
   /** The interaction was answered (or deferred) already: use `followUp()` or `editReply()`. */
   InteractionAlreadyReplied = 'InteractionAlreadyReplied',
+  /** `createEndpoint()` was not given a bot's public key. */
+  InvalidPublicKey = 'InvalidPublicKey',
   /** The interaction was not answered yet: use `reply()` or `deferReply()` first. */
   InteractionNotReplied = 'InteractionNotReplied',
   /** A command option is missing, or is of another type than asked for. */
@@ -176,6 +178,7 @@ export const ErrorMessages: Record<ErrorCodes, MessageFormatter> = {
   [ErrorCodes.WebhookTokenMissing]:
     'This webhook has no token here: only create and token resets return it. Keep the token (or URL) you got then, reset it, or execute it as the bot that made it.',
   [ErrorCodes.BridgeSendInvalid]: (detail: string) => `Invalid bridge send: ${detail}.`,
+  [ErrorCodes.InvalidPublicKey]: 'The public key is 64 hexadecimal characters. Copy it from Settings, Developers.',
   [ErrorCodes.InteractionAlreadyReplied]: 'This interaction was answered or deferred already. Use followUp() for another message, or editReply() to change the first.',
   [ErrorCodes.InteractionNotReplied]: 'This interaction was not answered yet. Use reply() or deferReply() first.',
   [ErrorCodes.CommandOptionInvalid]: (name: string, detail: string) => `Option "${name}" ${detail}.`,

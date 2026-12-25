@@ -37,6 +37,7 @@ const guide = [
       { text: 'Messages and embeds', link: '/guide/messages' },
       { text: 'Spaces, members and roles', link: '/guide/spaces' },
       { text: 'Permissions', link: '/guide/permissions' },
+      { text: 'Without a gateway connection', link: '/guide/http-endpoint' },
       { text: 'Voice and music bots', link: '/guide/voice' },
       { text: 'Bridging another platform', link: '/guide/bridges' },
     ],

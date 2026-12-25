@@ -31,7 +31,6 @@ rejects with `PMsEncrypted`. Bots are never in group PMs.
 | --- | --- |
 | Gateway intents, `partials` | Not needed. A bot gets every event about what it can see; uncached objects arrive as [partial objects](./events.md#partial-objects). Passing either emits a warning. |
 | Sharding, `ShardingManager`, `shards` | Not needed. One connection carries everything. |
-| Buttons, select menus, modals | Not yet. Use [commands](./commands.md) with options, and reactions. |
 | Per-space commands | Commands are the same in every space; each space decides who uses them. |
 | Outgoing webhooks, followed announcements | Only incoming webhooks exist ([Webhooks](./messages.md#webhooks)). A webhook token is never returned by a list or a fetch, only by create and `resetToken()`. |
 | `allowedMentions` (outside webhook sends) | Every mention notifies. Use `escapeMentions()` on text you did not write. Passing the option emits a warning. |

@@ -42,7 +42,7 @@ export { normalizeArray, isJSONEncodable, codePointLength, type If, type Awaitab
 export { BulkDeleteError } from './errors/BulkDeleteError.js';
 
 // Client
-export { Client, type ClientApplication, type ClientOptions, type ClientOptionsResolved } from './client/Client.js';
+export { Client, type ClientApplication, type ClientOptions, type ClientOptionsResolved, type LoginOptions } from './client/Client.js';
 export {
   WebSocketManager,
   Status,
@@ -183,6 +183,9 @@ export * from './managers/VoiceStateManager.js';
 export * from './managers/ApplicationCommandManager.js';
 export * from './managers/BridgeManager.js';
 export * from './managers/BridgePuppetManager.js';
+
+// Bots without a gateway connection
+export { createEndpoint, toNodeListener, verifyEndpointRequest, type EndpointHandler, type EndpointOptions } from './http/Endpoint.js';
 
 // OAuth2
 export * from './oauth2/index.js';

@@ -95,6 +95,11 @@ command comes.
 `interaction.isUserContextMenuCommand()` has `targetUser` and `targetMember`;
 `interaction.isMessageContextMenuCommand()` has `targetMessage`, with its text.
 
+## Without a gateway connection
+
+A bot that only answers commands can get them over HTTP instead of keeping a connection open:
+[Bots without a gateway connection](./http-endpoint.md).
+
 ## Where commands do not work
 
 End-to-end encrypted rooms: the bot could neither answer there nor be told what was said. Someone on

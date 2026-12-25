@@ -35,6 +35,14 @@ Commands need an instance that supports them.
   `interaction.awaitModalSubmit()`.
 - The buttons example.
 
+### Bots without a gateway connection
+
+- `createEndpoint(client, { publicKey })` answers the signed HTTP requests an instance sends to a bot's
+  endpoint and emits the same events as the gateway; `toNodeListener()` serves it with `node:http`, and
+  `verifyEndpointRequest()` is the signature check alone.
+- `client.login(token, { gateway: false })` checks the token and connects to nothing.
+- A guide page and the HTTP endpoint example.
+
 ## 2.1.1-beta.2 (2026-12-23)
 
 ### Voice

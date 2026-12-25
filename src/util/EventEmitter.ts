@@ -98,6 +98,7 @@ export class TypedEmitter<Events extends Record<keyof Events, unknown[]>> {
       try {
         const result = listener(...args);
         if (isThenable(result)) {
+          this.onListenerPromise(result);
           result.then(undefined, (error: unknown) => {
             this.onListenerError(error, event);
           });
@@ -107,6 +108,15 @@ export class TypedEmitter<Events extends Record<keyof Events, unknown[]>> {
       }
     }
     return true;
+  }
+
+  /**
+   * Called with what an async listener returned. The default does nothing.
+   *
+   * @param _promise - The listener's promise.
+   */
+  protected onListenerPromise(_promise: PromiseLike<unknown>): void {
+    // Nothing waits for listeners.
   }
 
   /**

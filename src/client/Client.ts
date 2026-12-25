@@ -72,6 +72,12 @@ export interface ClientOptions {
   presence?: PresenceData;
 }
 
+/** Options of {@link Client.login}. */
+export interface LoginOptions {
+  /** Whether to connect to the gateway; `true` unless you say otherwise. */
+  gateway?: boolean;
+}
+
 /**
  * The bot's application, as {@link Client.application} gives it. On Strafe a bot's user id is its
  * application's client id, so besides its commands the id is all there is to know without the developer portal.
@@ -194,6 +200,8 @@ export class Client<Ready extends boolean = boolean> extends TypedEmitter<Client
    *
    * @param token - The bot token; defaults to the `STRAFE_TOKEN` environment variable. A leading
    *   `Bot ` is accepted.
+   * @param options - `gateway: false` for a bot that is reached over HTTP ({@link createEndpoint}):
+   *   the client is ready once the token was checked, and connects to nothing.
    * @returns The token.
    * @throws {@link StrafeError} `TokenMissing` without a token, `TokenInvalid` when the instance
    *   refuses it, `GatewayUnreachable` when the gateway cannot be reached after
@@ -206,7 +214,7 @@ export class Client<Ready extends boolean = boolean> extends TypedEmitter<Client
    * await client.login(); // reads STRAFE_TOKEN
    * ```
    */
-  public async login(token: string | undefined = readEnv('STRAFE_TOKEN')): Promise<string> {
+  public async login(token: string | undefined = readEnv('STRAFE_TOKEN'), options: LoginOptions = {}): Promise<string> {
     if (token === undefined || token.trim() === '') throw new StrafeError(ErrorCodes.TokenMissing);
     if (this.ws.status !== Status.Idle && this.ws.status !== Status.Disconnected) throw new StrafeError(ErrorCodes.WSConnectionExists);
     this._setToken(token);
@@ -226,6 +234,11 @@ export class Client<Ready extends boolean = boolean> extends TypedEmitter<Client
         throw new StrafeError(ErrorCodes.TokenInvalid, errorDetails({ cause: error }));
       }
       throw error;
+    }
+    if (options.gateway === false) {
+      this.readyTimestamp = Date.now() as If<Ready, number>;
+      this.emit(Events.ClientReady, this as unknown as Client<true>);
+      return this._token ?? '';
     }
     try {
       await this.ws.connect();
@@ -291,6 +304,32 @@ export class Client<Ready extends boolean = boolean> extends TypedEmitter<Client
       return;
     }
     super.onListenerError(error, event);
+  }
+
+  #collecting: PromiseLike<unknown>[] | null = null;
+
+  /** Notes what async listeners return, for `createEndpoint()`. @internal */
+  protected override onListenerPromise(promise: PromiseLike<unknown>): void {
+    this.#collecting?.push(promise);
+  }
+
+  /**
+   * Runs `emits`, then waits for the async listeners it called. Only what it emits before it
+   * returns counts, so that events handled at the same time are kept apart.
+   *
+   * @internal
+   */
+  public async _collect(emits: () => unknown): Promise<void> {
+    const list: PromiseLike<unknown>[] = [];
+    let running: unknown;
+    this.#collecting = list;
+    try {
+      running = emits();
+    } finally {
+      this.#collecting = null;
+    }
+    await running;
+    await Promise.allSettled(list); // a listener's own error is reported where it is called
   }
 
   /** Applies `options.presence` after the first READY. @internal */

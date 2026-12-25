@@ -15,7 +15,7 @@ import type {
 import type { APIMessage } from '../../types/api/message.js';
 import type { Snowflake } from '../../util/Snowflake.js';
 import { parseTimestamp } from '../../util/Util.js';
-import { textRoomOf } from './util.js';
+import { textRoomOf, withTextRoom } from './util.js';
 
 type MessageData = Partial<APIMessage> & { id: Snowflake };
 
@@ -24,13 +24,13 @@ function setLastMessage(room: TextBasedRoom, id: Snowflake | null): void {
 }
 
 /** `MESSAGE_CREATE`: caches the message and emits `messageCreate` (system notices and encrypted messages included). @internal */
-export async function messageCreate(client: Client, data: GatewayDispatchDataMap['MESSAGE_CREATE'], envelope: GatewayEnvelope): Promise<void> {
-  const room = await textRoomOf(client, data, envelope);
-  if (!room) return;
-  const message = room.messages._add(data as MessageData) as Message;
-  setLastMessage(room, message.id);
-  if (room.isThread() && room.messageCount !== null) room.messageCount++;
-  client.emit(Events.MessageCreate, message);
+export function messageCreate(client: Client, data: GatewayDispatchDataMap['MESSAGE_CREATE'], envelope: GatewayEnvelope): void | Promise<void> {
+  return withTextRoom(client, data, envelope, (room) => {
+    const message = room.messages._add(data as MessageData) as Message;
+    setLastMessage(room, message.id);
+    if (room.isThread() && room.messageCount !== null) room.messageCount++;
+    client.emit(Events.MessageCreate, message);
+  });
 }
 
 /** `MESSAGE_UPDATE`: patches the cached message; the old copy is a partial message when it was not cached. @internal */
