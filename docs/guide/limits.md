@@ -9,9 +9,17 @@ would refuse, the library refuses first with a typed error.
 - Group PMs are encrypted by default. The creator can turn it off.
 - Space rooms are plain by default and can opt in.
 
-A bot has no encryption keys, so it cannot read or write in an encrypted room. Messages there still
-arrive, with `message.encrypted === true` and `content === null`. `room.send()`, `message.reply()` and
-`message.edit()` reject with `RoomEncrypted` before any request. Check `room.isEncrypted()` or `room.isSendable()` first.
+A bot has no encryption keys, so it reads nothing people write in an encrypted room. Messages there
+still arrive, with `message.encrypted === true` and `content === null`. `room.send()` and `message.reply()`
+reject with `RoomEncrypted` before any request. Check `room.isEncrypted()` or `room.isSendable()` first.
+
+People can use the bot there all the same: slash commands, commands on a person, buttons, menus and
+forms work, and `interaction.reply()`, `followUp()` and `editReply()` answer them. A few things differ:
+
+- Commands on a message are not offered, because they would hand the bot the message.
+- Answers are not encrypted, and people see that beside them. They cannot have files.
+- `message.edit()` works on the bot's own answers.
+- What another bot answered arrives without its text (`content === ''`).
 
 ### Bots and PMs
 
@@ -51,7 +59,7 @@ rejects with `PMsEncrypted`. Bots are never in group PMs.
   `space.members.fetch()` when you need it.
 - Only the author can edit, and only text and embeds: files cannot be added or removed. Text cannot be
   cleared.
-- Embeds are bot-only, need Embed Links, and cannot go into encrypted rooms. Their limits count
+- Embeds are bot-only, need Embed Links, and in encrypted rooms only go with an answer to a command or button. Their limits count
   code points, not UTF-16 units.
 - Messages: at most 4000 code points, 10 files, 10 embeds and 20 different reaction emoji. Rooms:
   at most 50 pins.

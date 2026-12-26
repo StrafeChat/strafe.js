@@ -21,6 +21,8 @@ Commands need an instance that supports them.
 - `PermissionFlagsBits.ManageEvents` (`1n << 33n`).
 - `client.application` has `commands` beside `id`.
 - The commands example and guide.
+- Commands, buttons and forms work in end-to-end encrypted rooms on instances that allow it, and
+  `message.edit()` changes the bot's own answers there. The bot still reads no messages.
 
 ### Buttons, menus and forms
 

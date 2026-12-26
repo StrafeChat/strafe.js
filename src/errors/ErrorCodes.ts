@@ -136,7 +136,7 @@ export const ErrorMessages: Record<ErrorCodes, MessageFormatter> = {
   [ErrorCodes.UnsupportedRuntime]: (missing: string) =>
     `This runtime has no global ${missing}. Use Node.js >= 22.12, Bun or Deno 2.5+, or inject one through the options.`,
   [ErrorCodes.RoomEncrypted]:
-    'This room is end-to-end encrypted. Bots have no encryption keys, so they cannot read or post here; the server would refuse it too.',
+    'This room is end-to-end encrypted. Bots have no encryption keys, so here they can only answer commands, buttons and forms (interaction.reply()); the server would refuse anything else too.',
   [ErrorCodes.PMsEncrypted]:
     'This PM is end-to-end encrypted, so a bot cannot post in it. PMs with bots are plaintext: open it again with createPM({ force: true }) to have the instance switch an older one, or update the instance if it is older than bot PMs.',
   [ErrorCodes.RoomNotTextBased]: 'This room cannot hold messages.',

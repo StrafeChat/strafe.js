@@ -3,7 +3,8 @@
 A bot's message can carry buttons and select menus, and a bot can ask someone to fill in a form. What
 people do with them comes as `Events.InteractionCreate`, like [commands](./commands.md).
 
-They need an instance that supports them, and do not work in end-to-end encrypted rooms.
+They need an instance that supports them. In an end-to-end encrypted room they only come with an answer to
+an interaction, since a bot can post nothing else there.
 
 ## Buttons
 

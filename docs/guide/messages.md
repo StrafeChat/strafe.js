@@ -30,7 +30,7 @@ A message needs content, embeds or files. The library validates before sending a
 
 | Error code | Why |
 | --- | --- |
-| `RoomEncrypted` | The room is end-to-end encrypted. |
+| `RoomEncrypted` | The room is end-to-end encrypted: a bot only answers commands, buttons and forms there. |
 | `PMsEncrypted` | The 1:1 PM is still end-to-end encrypted (one opened before the instance supported bot PMs). Open it again with `createPM({ force: true })`. |
 | `RoomNotTextBased` | The room is a section. |
 | `MessageEmpty` | No content, embeds or files. |
@@ -189,7 +189,7 @@ rooms return `searchable: false`.
 
 ## Embeds
 
-Only bots can send embeds. They need Embed Links and cannot go into encrypted rooms.
+Only bots can send embeds. They need Embed Links, and in encrypted rooms only go with an answer to an interaction.
 
 ```ts
 import { EmbedBuilder } from '@strafechat/strafe.js';

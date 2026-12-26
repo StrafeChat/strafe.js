@@ -160,14 +160,19 @@ export class MessageManager<InSpace extends boolean = boolean> extends CachedMan
   }
 
   /**
-   * Edits a message (your own; text, embeds and components only).
+   * Edits a message (your own; text, embeds and components only). In an end-to-end encrypted room
+   * that is an answer to an interaction, the only message a bot has there.
    *
    * @param message - The message or id.
    * @param options - Text or {@link MessageEditOptions}.
    */
   public async edit(message: MessageResolvable, options: string | MessageEditOptions): Promise<Message<InSpace>> {
-    if (this.room.isEncrypted()) throw new StrafeError(this.room.isPM() ? ErrorCodes.PMsEncrypted : ErrorCodes.RoomEncrypted);
     const id = typeof message === 'string' ? message : message.id;
+    if (this.room.isEncrypted()) {
+      if (this.room.isPM()) throw new StrafeError(ErrorCodes.PMsEncrypted);
+      const known = typeof message === 'string' ? this._cache.get(message) : message;
+      if (known?.encrypted) throw new StrafeError(ErrorCodes.RoomEncrypted);
+    }
     const body = resolveMessageEdit(this.client, options);
     const data = await this.client.rest.patch<APIMessage>(Routes.roomMessage(this.room.id, id), { body });
     return this._add(data);

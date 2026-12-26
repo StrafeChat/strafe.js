@@ -11,7 +11,8 @@ STRAFE_INSTANCE=app.strafe.chat STRAFE_TOKEN=your-token node bot.ts
 ```
 
 Say `!ping` in a room the bot can see. If nothing happens, check that the room is not end-to-end
-encrypted (a lock icon in the web client). Bots cannot read or answer there.
+encrypted (a lock icon in the web client). Bots cannot read messages there, only answer
+[commands](./commands.md).
 
 ## Line by line
 

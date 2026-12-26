@@ -100,7 +100,12 @@ command comes.
 A bot that only answers commands can get them over HTTP instead of keeping a connection open:
 [Bots without a gateway connection](./http-endpoint.md).
 
-## Where commands do not work
+## In encrypted rooms
 
-End-to-end encrypted rooms: the bot could neither answer there nor be told what was said. Someone on
-another instance needs both instances to support commands.
+Commands work in end-to-end encrypted rooms too, except the ones on a message, which would hand the bot
+its text. What people fill in and what the bot answers is not encrypted, and Strafe tells them so.
+Answers there cannot have files. See [Limits](./limits.md#encryption-and-what-a-bot-can-see).
+
+## Across instances
+
+Someone on another instance needs both instances to support commands.
