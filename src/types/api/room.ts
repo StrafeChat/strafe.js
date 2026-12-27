@@ -108,6 +108,8 @@ export interface APISpaceRoom {
   user_limit?: number;
   /** Voice: bitrate in bits per second. */
   bitrate?: number;
+  /** Voice: a stage, where everyone arrives in the audience. Absent otherwise. */
+  stage?: boolean;
   /** Newest message id. */
   last_message_id?: Snowflake;
   /** Your read position. */

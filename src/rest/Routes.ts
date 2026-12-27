@@ -162,6 +162,8 @@ export const Routes = {
   roomVoiceStates: (roomId: Snowflake): RouteLike => path`/rooms/${roomId}/voice/states`,
   /** `POST /rooms/:id/voice/join` (a token for the room's media server). */
   roomVoiceJoin: (roomId: Snowflake): RouteLike => path`/rooms/${roomId}/voice/join`,
+  /** `PATCH /rooms/:id/stage/:userId` (stages: hands, and who is on stage). */
+  roomStage: (roomId: Snowflake, userId: Snowflake = '@me'): RouteLike => path`/rooms/${roomId}/stage/${userId}`,
   /** `POST /voice/leave`. */
   voiceLeave: (): RouteLike => '/voice/leave',
   /** `PATCH /voice/state` (own mute / deafen). */

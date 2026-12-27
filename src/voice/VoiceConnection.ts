@@ -19,7 +19,7 @@ import {
   setParticipantKey,
   useKeyIndex,
 } from './keys.js';
-import { loadFfiBindings, loadLiveKit } from './optional.js';
+import { loadFfiBindings, loadLiveKit, type LiveKit } from './optional.js';
 
 /** Sample rate of everything a connection plays: 48 kHz, what the media server and every client use. */
 export const VOICE_SAMPLE_RATE = 48_000;
@@ -63,6 +63,8 @@ export interface JoinVoiceOptions {
 export interface VoiceConnectionEvents {
   /** The status changed. */
   stateChange: [oldStatus: VoiceConnectionStatus, newStatus: VoiceConnectionStatus];
+  /** The bot may send audio now, or no longer: brought on stage, or moved to the audience. */
+  speaking: [canSpeak: boolean];
   /** The media key rotated (someone joined or left). */
   keyRotated: [keyIndex: number];
   /** Something went wrong that the connection recovers from by itself (a key send, a reconnect). */
@@ -129,6 +131,8 @@ export class VoiceConnection extends TypedEmitter<VoiceConnectionEvents> {
   private pollTimer: ReturnType<typeof setInterval> | undefined;
   private refreshTimer: ReturnType<typeof setTimeout> | undefined;
   private resendTimer: ReturnType<typeof setTimeout> | undefined;
+  private bitrate = 0;
+  private publishing: Promise<void> = Promise.resolve();
   private pendingKeys: { identity: string; key: Uint8Array; index: number }[] = [];
   private readonly disposers: (() => void)[] = [];
 
@@ -151,6 +155,15 @@ export class VoiceConnection extends TypedEmitter<VoiceConnectionEvents> {
   /** The bot's own user id. */
   private get me(): Snowflake {
     return this.client.user?.id ?? '';
+  }
+
+  /**
+   * Whether the bot may send audio. `false` in a stage's audience, until a moderator brings the bot
+   * up (`speaking` says when), and without the Speak permission. What the player plays meanwhile is
+   * not heard.
+   */
+  public get canSpeak(): boolean {
+    return this.states.get(this.me)?.suppress !== true;
   }
 
   private setStatus(status: VoiceConnectionStatus): void {
@@ -185,6 +198,8 @@ export class VoiceConnection extends TypedEmitter<VoiceConnectionEvents> {
     });
     if (this.status === VoiceConnectionStatus.Destroyed) throw new StrafeError(ErrorCodes.VoiceConnectionDestroyed);
     this.replaceStates(join.states);
+    if (join.state) this.states.set(this.me, join.state);
+    this.bitrate = join.bitrate;
     this.identity = join.state?.identity ?? `${this.me}.${join.state?.session_id ?? ''}`;
 
     const room = new lk.Room();
@@ -206,15 +221,50 @@ export class VoiceConnection extends TypedEmitter<VoiceConnectionEvents> {
     setParticipantKey(room, this.identity, this.mediaKey, this.keyIndex);
     this.flushPendingKeys();
     await this.device.drain().catch(() => undefined);
-    if (!(await this.distribute(this.mediaKey, this.keyIndex))) this.scheduleRetry();
+    if (this.canSpeak && !(await this.distribute(this.mediaKey, this.keyIndex))) this.scheduleRetry();
 
     this.source = new lk.AudioSource(VOICE_SAMPLE_RATE, STEREO);
     this.track = lk.LocalAudioTrack.createAudioTrack('strafe.js', this.source);
-    const publishOptions = new lk.TrackPublishOptions({ source: lk.TrackSource.SOURCE_MICROPHONE, dtx: false, red: false });
-    if (join.bitrate > 0) publishOptions.audioEncoding = new (loadFfiBindings().AudioEncoding)({ maxBitrate: BigInt(join.bitrate) });
-    await room.localParticipant?.publishTrack(this.track, publishOptions);
-    useKeyIndex(room, this.identity, this.trackSids(), this.keyIndex);
+    const spoke = this.canSpeak;
+    if (spoke) await this.publish(lk);
     this.setStatus(VoiceConnectionStatus.Ready);
+    // A moderator was quicker than the connection.
+    if (this.canSpeak !== spoke) this.onSpeakChange();
+  }
+
+  private async publish(lk: LiveKit): Promise<void> {
+    const { room, track } = this;
+    if (!room || !track || !this.canSpeak) return;
+    const publishOptions = new lk.TrackPublishOptions({ source: lk.TrackSource.SOURCE_MICROPHONE, dtx: false, red: false });
+    if (this.bitrate > 0) publishOptions.audioEncoding = new (loadFfiBindings().AudioEncoding)({ maxBitrate: BigInt(this.bitrate) });
+    await room.localParticipant?.publishTrack(track, publishOptions);
+    useKeyIndex(room, this.identity, this.trackSids(), this.keyIndex);
+  }
+
+  /**
+   * Brought on stage: everyone gets the bot's key, then the track is published. Moved to the
+   * audience: the track goes, and with it any need for the others to have the key.
+   */
+  private onSpeakChange(): void {
+    this.emit('speaking', this.canSpeak);
+    this.keyedSignature = '';
+    this.publishing = this.publishing
+      .then(async () => {
+        const local = this.room?.localParticipant;
+        if (!local || this.destroyed) return;
+        const sids = this.trackSids();
+        if (!this.canSpeak) {
+          for (const sid of sids) await local.unpublishTrack(sid, false);
+          return;
+        }
+        if (sids.length > 0) return;
+        this.rotation = this.rotation.then(() => this.rotate());
+        await this.rotation;
+        await this.publish(await loadLiveKit());
+      })
+      .catch((e: unknown) => {
+        this.emit('warn', `could not ${this.canSpeak ? 'start' : 'stop'} sending audio: ${String(e)}`);
+      });
   }
 
   private onGatewayPacket(packet: GatewayPacket): void {
@@ -235,7 +285,11 @@ export class VoiceConnection extends TypedEmitter<VoiceConnectionEvents> {
     if (userId === this.me) {
       // A moderator disconnected or moved the bot: the call is over for this connection.
       if (!here && this.status !== VoiceConnectionStatus.Connecting) void this.destroy();
-      else this.states.set(userId, state);
+      else {
+        const spoke = this.canSpeak;
+        this.states.set(userId, state);
+        if (this.canSpeak !== spoke && this.status !== VoiceConnectionStatus.Connecting) this.onSpeakChange();
+      }
       return;
     }
     if (here) this.states.set(userId, state);
@@ -265,7 +319,9 @@ export class VoiceConnection extends TypedEmitter<VoiceConnectionEvents> {
         .get<{ states?: APIVoiceState[] }>(Routes.roomVoiceStates(this.roomId))
         .then(({ states }) => {
           if (!Array.isArray(states)) return;
+          const spoke = this.canSpeak;
           this.replaceStates(states);
+          if (this.canSpeak !== spoke && this.status !== VoiceConnectionStatus.Connecting) this.onSpeakChange();
           this.scheduleRotate();
         })
         .catch((e: unknown) => { this.debug(`voice states refresh failed: ${String(e)}`); });
@@ -294,7 +350,8 @@ export class VoiceConnection extends TypedEmitter<VoiceConnectionEvents> {
 
   private scheduleRotate(): void {
     if (this.status === VoiceConnectionStatus.Connecting || this.status === VoiceConnectionStatus.Destroyed) return;
-    if (this.signature() === this.keyedSignature) return;
+    // Nothing is encrypted with the key of someone who cannot speak, so nobody needs it.
+    if (!this.canSpeak || this.signature() === this.keyedSignature) return;
     clearTimeout(this.rotateTimer);
     this.rotateTimer = setTimeout(() => {
       this.rotation = this.rotation

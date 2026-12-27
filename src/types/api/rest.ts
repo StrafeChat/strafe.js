@@ -204,6 +204,16 @@ export interface RESTPostAPISpaceRoomJSONBody {
   user_limit?: number;
   /** Voice: bitrate. */
   bitrate?: number;
+  /** Voice: make it a stage, where everyone arrives in the audience. Cannot be changed later. */
+  stage?: boolean;
+}
+
+/** `PATCH /rooms/:id/stage/:userId` (answers 204). */
+export interface RESTPatchAPIRoomStageJSONBody {
+  /** Raise (your own only) or lower a hand. */
+  hand_raised?: boolean;
+  /** Bring on stage (or invite, when they did not raise a hand), or move to the audience. */
+  speaker?: boolean;
 }
 
 /** `PATCH /spaces/:id/rooms/:roomId` (answers 204; position is not accepted here). */

@@ -4,6 +4,18 @@ All notable changes to `@strafechat/strafe.js`. The project follows
 [semantic versioning](https://semver.org): the public API is what the package root exports and the
 documentation describes; members starting with `_` or marked `@internal` are not covered.
 
+## Unreleased
+
+### Stages
+
+Stages need an instance that supports them.
+
+- `VoiceRoom.stage`, and `stage` when creating a voice room: everyone arrives in the audience and
+  moderators bring people up to speak.
+- `VoiceState.speaker`, `handRaisedTimestamp` and `invitedToSpeak`; `setSpeaker()` and `lowerHand()`.
+- `VoiceConnection.canSpeak` and its `speaking` event. Joining a room where the bot may not speak (a
+  stage's audience, or no Speak permission) no longer fails: the bot starts sending audio when it may.
+
 ## 2.1.1-beta.3 (2026-12-26)
 
 Commands need an instance that supports them.

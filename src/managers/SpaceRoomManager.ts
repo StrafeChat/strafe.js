@@ -51,6 +51,9 @@ export interface SpaceRoomCreateOptions {
   userLimit?: number;
   /** Voice: bitrate (8000-384000, 0 = default). */
   bitrate?: number;
+  /** Voice: make it a stage, where everyone arrives in the audience and moderators bring people up
+   * to speak. Cannot be changed later. */
+  stage?: boolean;
   /** Topic (set with a second request). */
   topic?: string;
   /** Slowmode in seconds (set with a second request). */
@@ -182,6 +185,7 @@ export class SpaceRoomManager extends DataManager<Snowflake, SpaceBasedRoom, Spa
     if (options.e2eeEnabled !== undefined) body.e2ee_enabled = options.e2eeEnabled;
     if (options.userLimit !== undefined) body.user_limit = options.userLimit;
     if (options.bitrate !== undefined) body.bitrate = options.bitrate;
+    if (options.stage !== undefined) body.stage = options.stage;
     const data = await this.client.rest.post<APISpaceRoom>(Routes.spaceRooms(this.space.id), { body });
     const room = this.client.rooms._add(data, this.space) as BaseSpaceRoom | null;
     if (!room) throw new StrafeTypeError(ErrorCodes.InvalidType, 'The created room', 'a space room');

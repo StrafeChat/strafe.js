@@ -26,6 +26,11 @@ export class VoiceRoom extends BaseSpaceRoom {
   declare public userLimit: number;
   /** Audio bitrate in bits per second (0 = the instance's default). */
   declare public bitrate: number;
+  /**
+   * Whether this is a stage: everyone arrives in the audience, and moderators (Mute Members) bring
+   * people up to speak with {@link VoiceState.setSpeaker}. Set when the room is created.
+   */
+  declare public stage: boolean;
   /** Slowmode of the room's chat, in seconds. */
   declare public rateLimitPerUser: number;
   /** The chat's newest message id, when known. */
@@ -43,6 +48,7 @@ export class VoiceRoom extends BaseSpaceRoom {
     Object.defineProperty(this, 'messages', { value: new MessageManager(this), enumerable: false });
     this.userLimit = 0;
     this.bitrate = 0;
+    this.stage = false;
     this.rateLimitPerUser = 0;
     this.lastMessageId = null;
     this._patch(data);
@@ -53,6 +59,7 @@ export class VoiceRoom extends BaseSpaceRoom {
     super._patch(data);
     if (data.user_limit !== undefined) this.userLimit = data.user_limit;
     if (data.bitrate !== undefined) this.bitrate = data.bitrate;
+    if (data.stage !== undefined) this.stage = data.stage;
     if (data.slowmode_seconds !== undefined) this.rateLimitPerUser = data.slowmode_seconds;
     if (data.last_message_id !== undefined) this.lastMessageId = data.last_message_id;
   }

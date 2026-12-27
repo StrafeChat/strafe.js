@@ -28,8 +28,14 @@ export interface APIVoiceState {
   self_video: boolean;
   /** Sharing their screen. */
   self_stream: boolean;
-  /** Suppressed. */
+  /** Cannot send audio: no Speak permission, or in a stage's audience. */
   suppress: boolean;
+  /** Stages: on stage. Absent for the audience. */
+  speaker?: boolean;
+  /** Stages: when they raised a hand to speak. */
+  hand_raised_at?: ISO8601Timestamp;
+  /** Stages: a moderator invited them to speak and they have not answered. */
+  invited_to_speak?: boolean;
   /** Priority speaker. */
   priority_speaker: boolean;
   /** Whether media is connected. */
