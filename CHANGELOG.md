@@ -4,7 +4,7 @@ All notable changes to `@strafechat/strafe.js`. The project follows
 [semantic versioning](https://semver.org): the public API is what the package root exports and the
 documentation describes; members starting with `_` or marked `@internal` are not covered.
 
-## Next
+## 2.1.1-beta.3 (2026-12-26)
 
 Commands need an instance that supports them.
 
@@ -44,6 +44,11 @@ Commands need an instance that supports them.
   `verifyEndpointRequest()` is the signature check alone.
 - `client.login(token, { gateway: false })` checks the token and connects to nothing.
 - A guide page and the HTTP endpoint example.
+
+### Bridges
+
+- `Bridge.fetchBacklogPage()` returns messages and a continuation cursor. `Bridge.backlog()` follows
+  that cursor even when every message on a page was filtered out.
 
 ## 2.1.1-beta.2 (2026-12-23)
 
