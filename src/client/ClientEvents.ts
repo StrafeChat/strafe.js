@@ -17,6 +17,21 @@ import type { ThreadMember } from '../structures/ThreadMember.js';
 import type { Typing } from '../structures/Typing.js';
 import type { User } from '../structures/User.js';
 import type { VoiceState } from '../structures/VoiceState.js';
+import type { VoiceChangedField, VoiceChangeReason } from '../types/api/voice.js';
+
+/** Metadata for this dispatch only (not stored on the cached VoiceState). */
+export interface VoiceStateChange {
+  /** Absent on legacy servers; never infer a join just because the cache was cold. */
+  reason: VoiceChangeReason | null;
+  /** In-place changes, using the gateway's field names. */
+  changedFields: readonly VoiceChangedField[];
+  /** Source of a move when visible to this audience. */
+  previousRoomId: Snowflake | null;
+  /** Destination of a move, when visible in a departure event. */
+  movedTo: Snowflake | null;
+  /** Stable deduplication key for an explicit arrival, null on all other events. */
+  entryId: string | null;
+}
 
 /**
  * Event names (camelCase string values). Strafe has no intents: a bot receives every event about
@@ -280,7 +295,7 @@ export interface ClientEvents {
   /** Profile changed. */
   userUpdate: [oldUser: User, newUser: User];
   /** Voice state changed. */
-  voiceStateUpdate: [oldState: VoiceState, newState: VoiceState];
+  voiceStateUpdate: [oldState: VoiceState, newState: VoiceState, change: VoiceStateChange];
   /** A room's webhooks changed. */
   webhooksUpdate: [room: TextRoom | VoiceRoom];
   /** A room was bridged. */

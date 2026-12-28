@@ -52,8 +52,22 @@ export function voiceStateUpdate(client: Client, data: APIVoiceState, envelope: 
   const space = spaceOf(client, data, envelope);
   if (!space) return;
   const existing = space.voiceStates.cache.get(data.user_id);
+  // The two halves of a move can arrive over different subscriptions. A delayed
+  // departure must not evict their newer occupancy (including a re-entry).
+  if (data.left && existing && (existing.roomId !== data.room_id || (
+    data.joined_at && existing.joinId && existing.joinId !== `${data.user_id}:${data.room_id}:${data.joined_at}`
+  ))) return;
   const old = existing ? existing._clone() : new VoiceState(client, { user_id: data.user_id }, space);
   const state = space.voiceStates._add(data);
   if (data.left === true) space.voiceStates._cache.delete(data.user_id);
-  client.emit(Events.VoiceStateUpdate, old, state);
+  client.emit(Events.VoiceStateUpdate, old, state, {
+    reason: data.reason ?? null,
+    changedFields: data.changed_fields ?? [],
+    previousRoomId: data.previous_room_id ?? null,
+    movedTo: data.moved_to ?? null,
+    // Preserve the full precision of joined_at; a JS Date truncates it to milliseconds.
+    entryId: !data.left && (data.reason === 'joined' || data.reason === 'moved') && data.joined_at
+      ? `${data.user_id}:${data.room_id}:${data.joined_at}`
+      : null,
+  });
 }
