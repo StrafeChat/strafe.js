@@ -16,7 +16,7 @@ client.on(Events.VoiceStateUpdate, async (_old, state, change) => {
   const room = await state.space.rooms.create({ name: `Voice room for ${state.id}`, type: RoomType.SpaceVoice });
   // They may have left or re-entered while the room was being created.
   const current = state.space.voiceStates.cache.get(state.id);
-  if (!current || current.roomId !== lobby || current.joinId !== entryId) {
+  if (current?.joinId !== entryId) {
     await room.delete();
     return;
   }
