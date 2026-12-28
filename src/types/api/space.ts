@@ -248,6 +248,20 @@ export interface APIInvitePreview {
   member_count: number;
 }
 
+/** A member who can only read for a while. */
+export interface APISpaceTimeout {
+  /** The member. */
+  user_id: Snowflake;
+  /** When it ends. */
+  until: ISO8601Timestamp;
+  /** Reason given. */
+  reason: string;
+  /** Since when. */
+  created_at: ISO8601Timestamp;
+  /** The moderator, when known. */
+  by?: Snowflake;
+}
+
 /** A ban. */
 export interface APIBan {
   /** The banned user. */
@@ -258,6 +272,8 @@ export interface APIBan {
   banned_by: Snowflake;
   /** When. */
   created_at: ISO8601Timestamp;
+  /** When it lifts itself; absent for a ban that stays. */
+  expires_at?: ISO8601Timestamp;
   /** The banned user, when known. */
   user?: APIUserSummary;
   /** The moderator, when known. */
@@ -276,6 +292,8 @@ export type AuditLogActionType =
   | 'member_kick'
   | 'member_ban_add'
   | 'member_ban_remove'
+  | 'member_timeout'
+  | 'member_timeout_end'
   | 'member_roles_update'
   | 'invite_create'
   | 'invite_delete'

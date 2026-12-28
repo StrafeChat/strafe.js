@@ -272,10 +272,22 @@ export class SpaceMember extends Base {
   /**
    * Bans the member (Ban Members, and a higher role than theirs).
    *
-   * @param options - The reason, which the audit log records.
+   * @param options - The reason, which the audit log records, and how long it lasts.
    */
   public async ban(options: BanOptions = {}): Promise<this> {
     await this.space.members.ban(this, options);
+    return this;
+  }
+
+  /**
+   * Times the member out: for a while they can only read (Time Out Members, and a higher role than
+   * theirs).
+   *
+   * @param duration - Milliseconds from now (a minute to 28 days); `null` ends a timeout early.
+   * @param reason - Why, for the moderators and the audit log.
+   */
+  public async timeout(duration: number | null, reason?: string): Promise<this> {
+    await this.space.members.timeout(this, duration, reason);
     return this;
   }
 

@@ -8,8 +8,12 @@ import type { APIMemberLike } from '../structures/SpaceMember.js';
 import { SpaceMember } from '../structures/SpaceMember.js';
 import type { ThreadMember } from '../structures/ThreadMember.js';
 import { User } from '../structures/User.js';
-import type { RESTPatchAPISpaceMemberJSONBody, RESTPatchAPISpaceMemberVoiceJSONBody } from '../types/api/rest.js';
-import type { APIMember } from '../types/api/space.js';
+import type {
+  RESTPatchAPISpaceMemberJSONBody,
+  RESTPatchAPISpaceMemberVoiceJSONBody,
+  RESTPutAPISpaceMemberTimeoutJSONBody,
+} from '../types/api/rest.js';
+import type { APIMember, APISpaceTimeout } from '../types/api/space.js';
 import { Collection } from '../util/Collection.js';
 import type { Snowflake } from '../util/Snowflake.js';
 import type { OAuth2Tokens } from '../oauth2/structures.js';
@@ -24,6 +28,11 @@ export type UserResolvable = User | SpaceMember | Message | ThreadMember | Snowf
 export interface BanOptions {
   /** Why (stored with the ban and in the audit log). */
   reason?: string;
+  /**
+   * How long the ban lasts, in milliseconds (a minute to 366 days); it then lifts itself. Left out, it
+   * stays until someone lifts it. An instance without temporary bans ignores this and bans for good.
+   */
+  duration?: number;
 }
 
 /** What {@link SpaceMemberManager.edit} changes. */
@@ -212,13 +221,34 @@ export class SpaceMemberManager extends CachedManager<Snowflake, SpaceMember, Us
    * Bans a user (Ban Members; members must be below you). Works for non-members too.
    *
    * @param user - The user.
-   * @param options - The reason.
+   * @param options - The reason, and how long it lasts.
    */
   public async ban(user: UserResolvable, options: BanOptions = {}): Promise<Snowflake> {
     const id = this.resolveId(user) ?? '';
     await this.space.bans.create(id, options);
     this._cache.delete(id);
     return id;
+  }
+
+  /**
+   * Times a member out: for a while they can only read (Time Out Members; they must be below you, and
+   * not an Administrator). They are told until when, not why.
+   *
+   * @param user - The member.
+   * @param duration - Milliseconds from now (a minute to 28 days); `null` ends a timeout early.
+   * @param reason - Why, for the moderators and the audit log.
+   * @returns When it ends, or `null` when it was ended.
+   */
+  public async timeout(user: UserResolvable, duration: number | null, reason?: string): Promise<Date | null> {
+    const route = Routes.spaceMemberTimeout(this.space.id, this.resolveId(user) ?? '');
+    if (duration === null) {
+      await this.client.rest.delete(route);
+      return null;
+    }
+    const body: RESTPutAPISpaceMemberTimeoutJSONBody = { duration: Math.ceil(duration / 1000) };
+    if (reason !== undefined) body.reason = reason;
+    const data = await this.client.rest.put<APISpaceTimeout>(route, { body });
+    return new Date(data.until);
   }
 
   /**

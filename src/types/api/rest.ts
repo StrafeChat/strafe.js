@@ -302,6 +302,16 @@ export interface RESTPutAPISpaceMemberJSONBody {
 export interface RESTPostAPISpaceBanJSONBody {
   /** Shown in the ban list and audit log. */
   reason?: string;
+  /** Seconds until it lifts itself; left out, it stays. */
+  duration?: number;
+}
+
+/** `PUT /spaces/:id/members/:userId/timeout`. */
+export interface RESTPutAPISpaceMemberTimeoutJSONBody {
+  /** Seconds from now, a minute to 28 days. */
+  duration: number;
+  /** For the moderators and the audit log. */
+  reason?: string;
 }
 
 /** `PATCH /spaces/:id/members/:userId/voice`. */

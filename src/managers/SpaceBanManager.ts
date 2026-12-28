@@ -3,6 +3,7 @@ import { StrafeError } from '../errors/StrafeError.js';
 import { Routes } from '../rest/Routes.js';
 import type { Space } from '../structures/Space.js';
 import { SpaceBan } from '../structures/SpaceBan.js';
+import type { RESTPostAPISpaceBanJSONBody } from '../types/api/rest.js';
 import type { APIBan } from '../types/api/space.js';
 import { Collection } from '../util/Collection.js';
 import type { Snowflake } from '../util/Snowflake.js';
@@ -81,11 +82,14 @@ export class SpaceBanManager extends CachedManager<Snowflake, SpaceBan, UserReso
    * Bans a user (Ban Members; a member must be below you). No messages are deleted.
    *
    * @param user - The user.
-   * @param options - The reason.
+   * @param options - The reason, and how long it lasts.
    */
   public async create(user: UserResolvable, options: BanOptions = {}): Promise<Snowflake> {
     const id = this.resolveId(user) ?? '';
-    await this.client.rest.post(Routes.spaceBan(this.space.id, id), options.reason === undefined ? {} : { body: { reason: options.reason } });
+    const body: RESTPostAPISpaceBanJSONBody = {};
+    if (options.reason !== undefined) body.reason = options.reason;
+    if (options.duration !== undefined) body.duration = Math.ceil(options.duration / 1000);
+    await this.client.rest.post(Routes.spaceBan(this.space.id, id), Object.keys(body).length === 0 ? {} : { body });
     return id;
   }
 

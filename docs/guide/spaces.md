@@ -61,13 +61,16 @@ await member.setNickname('Helper');
 await member.edit({ nick: null, pronouns: null, bio: null });
 await space.members.me?.edit({ pronouns: 'it/its' });
 await member.kick();
-await member.ban({ reason: 'Spam' });
+await member.timeout(10 * 60_000, 'Spam'); // null ends it
+await member.ban({ reason: 'Spam', duration: 7 * 86_400_000 }); // no duration: until unbanned
 await space.members.unban(userId);
 ```
 
 - Kick and ban need Kick Members and Ban Members, and the bot must outrank the member.
   `member.kickable`, `member.bannable` and `member.manageable` check this.
-- Kicks record no reason. Bans do.
+- A timeout needs Time Out Members (`TimeoutMembers`). The member can only read until it ends, and is
+  told until when but not why.
+- Kicks record no reason. Bans and timeouts do.
 - A member's space profile overrides their account's. `member.displayName` and
   `member.displayAvatarURL()` use it. Without any avatar, `displayAvatarURL()` returns the same
   default avatar the web client shows (`user.defaultAvatarURL`).

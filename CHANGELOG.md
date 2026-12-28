@@ -6,6 +6,15 @@ documentation describes; members starting with `_` or marked `@internal` are not
 
 ## Unreleased
 
+### Timeouts and temporary bans
+
+Both need an instance that supports them.
+
+- `member.timeout(ms, reason)` and `space.members.timeout()`: for a while the member can only read.
+  `null` ends it early.
+- `duration` (in milliseconds) when banning, and `SpaceBan.expiresAt`.
+- `PermissionFlagsBits.TimeoutMembers` (`1n << 34n`).
+
 ### Stages
 
 Stages need an instance that supports them.

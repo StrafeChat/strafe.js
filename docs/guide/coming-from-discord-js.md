@@ -116,7 +116,8 @@ The bit values differ from Discord's. Always use `PermissionFlagsBits`.
 | `ManageWebhooks` | `ManageWebhooks` (`1n << 31n`) |
 | none | `Masquerade` (`1n << 32n`): run a bridge |
 | `ManageEvents` | `ManageEvents` (`1n << 33n`) |
-| `ViewAuditLog`, `ModerateMembers`, `UseApplicationCommands`, `SendTTSMessages` | none |
+| `ModerateMembers` | `TimeoutMembers` (`1n << 34n`) |
+| `ViewAuditLog`, `UseApplicationCommands`, `SendTTSMessages` | none |
 
 Unchanged: `SendMessages`, `ReadMessageHistory`, `AddReactions`, `UseExternalEmojis`,
 `MentionEveryone`, `ManageMessages`, `ManageRoles`, `KickMembers`, `BanMembers`, `Administrator`,

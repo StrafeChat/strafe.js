@@ -224,6 +224,9 @@ export const Routes = {
   /** `PATCH`, `DELETE /spaces/:id/members/:userId/voice` (moderate / disconnect). */
   spaceMemberVoice: (spaceId: Snowflake, userId: Snowflake): RouteLike => path`/spaces/${spaceId}/members/${userId}/voice`,
 
+  /** `PUT`, `DELETE /spaces/:id/members/:userId/timeout`. */
+  spaceMemberTimeout: (spaceId: Snowflake, userId: Snowflake): RouteLike => path`/spaces/${spaceId}/members/${userId}/timeout`,
+
   /** `GET /spaces/:id/bans`. */
   spaceBans: (spaceId: Snowflake): RouteLike => path`/spaces/${spaceId}/bans`,
   /** `POST`, `DELETE /spaces/:id/bans/:userId`. */

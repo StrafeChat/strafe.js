@@ -228,6 +228,21 @@ describe('space managers', () => {
     expect(space.bans.cache.has('700')).toBe(false);
   });
 
+  it('times members out and bans for a while', async () => {
+    const { api, space } = setup();
+    api.on('PUT /spaces/:id/members/:id/timeout', { user_id: OWNER_ID, until: '2027-01-01T00:00:00Z', reason: 'spam', created_at: now });
+    api.on('DELETE /spaces/:id/members/:id/timeout', undefined);
+    api.on('POST /spaces/:id/bans/:id', undefined);
+    api.on('GET /spaces/:id/bans', [{ user_id: '700', reason: '', banned_by: OWNER_ID, created_at: now, expires_at: '2027-01-01T00:00:00Z' }]);
+    expect(await space.members.timeout(OWNER_ID, 90_500, 'spam')).toEqual(new Date('2027-01-01T00:00:00Z'));
+    expect(api.last()).toMatchObject({ method: 'PUT', path: `/spaces/${SPACE_ID}/members/${OWNER_ID}/timeout`, body: { duration: 91, reason: 'spam' } });
+    await space.members.cache.get(OWNER_ID)!.timeout(null);
+    expect(api.last()).toMatchObject({ method: 'DELETE', path: `/spaces/${SPACE_ID}/members/${OWNER_ID}/timeout` });
+    await space.members.ban('700', { duration: 60_000 });
+    expect(api.last()).toMatchObject({ method: 'POST', body: { duration: 60 } });
+    expect((await space.bans.fetch('700')).expiresAt).toEqual(new Date('2027-01-01T00:00:00Z'));
+  });
+
   it('creates and edits roles, writing permissions as strings', async () => {
     const { api, space } = setup();
     api.on('POST /spaces/:id/roles', (call: { body: { name: string; permissions: string; color: number } }) => role('3000000000000000010', 1, Number(call.body.permissions), { name: call.body.name, color: call.body.color }));
