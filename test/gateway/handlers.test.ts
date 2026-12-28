@@ -631,6 +631,18 @@ describe('users, presence and voice', () => {
     expect(client.users.cache.get(USER_ID)).toBe(current);
   });
 
+  it('keeps arrival metadata on the move event only', async () => {
+    const { record, send } = await start();
+    const states = record(Events.VoiceStateUpdate);
+    const scope = { space_id: SPACE_ID, room_id: VOICE_ID };
+    const state = { ...scope, user_id: USER_ID, session_id: 's2' };
+    await send('VOICE_STATE_UPDATE', { ...state, change: 'moved', previous_room_id: '123', arrival_id: 'abc' }, scope);
+    await send('VOICE_STATE_UPDATE', { ...state, change: 'self', self_mute: true }, scope);
+    const [old, current] = states[1] ?? [];
+    expect(old).toMatchObject({ change: 'moved', previousRoomId: '123', arrivalId: 'abc' });
+    expect(current).toMatchObject({ change: 'self', previousRoomId: null, arrivalId: null });
+  });
+
   it('VOICE_STATE_UPDATE tracks joins and leaves', async () => {
     const { client, record, send } = await start();
     const states = record(Events.VoiceStateUpdate);

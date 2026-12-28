@@ -1,7 +1,7 @@
 import type { Client } from '../client/Client.js';
 import { Routes } from '../rest/Routes.js';
 import type { RESTPatchAPISpaceMemberVoiceJSONBody } from '../types/api/rest.js';
-import type { APIVoiceState } from '../types/api/voice.js';
+import type { APIVoiceState, VoiceStateChange } from '../types/api/voice.js';
 import type { Snowflake } from '../util/Snowflake.js';
 import { parseTimestamp } from '../util/Util.js';
 import { Base } from './Base.js';
@@ -22,6 +22,12 @@ export class VoiceState extends Base {
   declare public readonly id: Snowflake;
   /** The voice room, or `null` when not connected. */
   declare public roomId: Snowflake | null;
+  /** Reason for the latest event, or null on snapshots and older instances. */
+  declare public change: VoiceStateChange | null;
+  /** Deduplicate joined and moved events by this id. */
+  declare public arrivalId: string | null;
+  /** Public source room on a moderator move, when available. */
+  declare public previousRoomId: Snowflake | null;
   /** The voice session id. */
   declare public sessionId: string | null;
   /** Muted themselves. */
@@ -71,6 +77,9 @@ export class VoiceState extends Base {
 
   /** @internal */
   public _patch(data: Partial<APIVoiceState>): void {
+    this.change = data.change ?? null;
+    this.arrivalId = data.arrival_id ?? null;
+    this.previousRoomId = data.previous_room_id ?? null;
     if (data.left === true) {
       this.roomId = null;
       this.connected = false;

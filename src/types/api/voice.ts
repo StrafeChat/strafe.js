@@ -1,11 +1,20 @@
 import type { Snowflake } from '../../util/Snowflake.js';
 import type { ISO8601Timestamp } from './common.js';
 
+/** The reason for a voice state event. Only joined and moved are arrivals. */
+export type VoiceStateChange = 'joined' | 'moved' | 'reconnected' | 'self' | 'media' | 'permissions' | 'moderation' | 'stage' | 'left' | 'updated';
+
 /**
  * Someone's state in a voice room. Bots can read these, moderate (mute, deafen, move, disconnect),
  * and join space voice rooms through `@strafechat/strafe.js/voice`.
  */
 export interface APIVoiceState {
+  /** Reason for this event, absent on snapshots and older instances. */
+  change?: VoiceStateChange;
+  /** Opaque identifier shared by duplicate deliveries of one arrival. */
+  arrival_id?: string;
+  /** Public source room on a moderator move, when available. */
+  previous_room_id?: Snowflake;
   /** User id. */
   user_id: Snowflake;
   /** The voice room (or PM call room). */
