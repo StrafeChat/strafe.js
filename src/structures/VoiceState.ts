@@ -42,6 +42,8 @@ export class VoiceState extends Base {
   declare public prioritySpeaker: boolean | null;
   /** Whether the media connection is up. */
   declare public connected: boolean;
+  /** Full-precision arrival time; kept independently of the media session. */
+  declare private joinedAtRaw: string | null;
   /** When they joined (Unix ms). */
   declare public joinedTimestamp: number | null;
 
@@ -65,6 +67,7 @@ export class VoiceState extends Base {
     this.suppress = null;
     this.prioritySpeaker = null;
     this.connected = false;
+    this.joinedAtRaw = null;
     this.joinedTimestamp = null;
     this._patch(data);
   }
@@ -87,8 +90,16 @@ export class VoiceState extends Base {
     if (data.suppress !== undefined) this.suppress = data.suppress;
     if (data.priority_speaker !== undefined) this.prioritySpeaker = data.priority_speaker;
     if (data.connected !== undefined) this.connected = data.connected;
-    if (data.joined_at !== undefined) this.joinedTimestamp = parseTimestamp(data.joined_at);
+    if (data.joined_at !== undefined) {
+      this.joinedAtRaw = data.joined_at;
+      this.joinedTimestamp = parseTimestamp(data.joined_at);
+    }
     if (data.user) this.client.users._add(data.user);
+  }
+
+  /** Identity of the current room occupancy; null when unknown or no longer in voice. */
+  public get joinId(): string | null {
+    return this.roomId && this.joinedAtRaw ? `${this.id}:${this.roomId}:${this.joinedAtRaw}` : null;
   }
 
   /** Muted either way. */

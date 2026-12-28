@@ -631,6 +631,42 @@ describe('users, presence and voice', () => {
     expect(client.users.cache.get(USER_ID)).toBe(current);
   });
 
+  it('only explicit room arrivals carry entry ids, including moves back and deliberate rejoins', async () => {
+    const { record, send } = await start();
+    const events = record(Events.VoiceStateUpdate);
+    const first = '2026-03-01T10:00:00.123456001Z';
+    const returned = '2026-03-01T10:00:00.123456002Z'; // same JS millisecond
+    const base = { user_id: USER_ID, room_id: VOICE_ID, space_id: SPACE_ID, session_id: 's1', joined_at: first };
+    const envelope = { space_id: SPACE_ID, room_id: VOICE_ID };
+    const emit = async (delta: Record<string, unknown>) => {
+      await send('VOICE_STATE_UPDATE', { ...base, ...delta }, envelope);
+      return events.at(-1)?.[2];
+    };
+    expect((await emit({}))?.reason).toBeNull(); // cold cache on a legacy gateway
+    expect((await emit({ reason: 'synced' }))?.entryId).toBeNull();
+    const joined = await emit({ reason: 'joined' });
+    expect(joined?.entryId).toBe(`${USER_ID}:${VOICE_ID}:${first}`);
+    for (const field of ['self_mute', 'self_deaf', 'mute', 'deaf', 'self_video', 'self_stream', 'connected', 'session_id']) {
+      const change = await emit({ reason: 'updated', changed_fields: [field] });
+      expect(change?.changedFields).toEqual([field]);
+      expect(change?.entryId).toBeNull();
+    }
+    const departure = await emit({ reason: 'moved', moved_to: '124', left: true });
+    expect(departure?.entryId).toBeNull();
+    expect(departure?.movedTo).toBe('124');
+    const arrival = await emit({ reason: 'moved', previous_room_id: '124', joined_at: returned });
+    expect(arrival?.previousRoomId).toBe('124');
+    expect(arrival?.entryId).toBe(`${USER_ID}:${VOICE_ID}:${returned}`);
+    expect(events.at(-1)?.[1].joinId).toBe(arrival?.entryId);
+    const count = events.length;
+    await emit({ reason: 'left', left: true, room_id: '124' });
+    await emit({ reason: 'left', left: true, joined_at: first });
+    expect(events).toHaveLength(count); // delayed source-room or old-entry departure
+    expect((await emit({ reason: 'left', left: true, joined_at: returned }))?.entryId).toBeNull();
+    const rejoin = await emit({ reason: 'joined', joined_at: '2026-03-01T10:01:00Z' });
+    expect(rejoin?.entryId).not.toBe(arrival?.entryId);
+  });
+
   it('VOICE_STATE_UPDATE tracks joins and leaves', async () => {
     const { client, record, send } = await start();
     const states = record(Events.VoiceStateUpdate);

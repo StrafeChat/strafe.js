@@ -54,6 +54,7 @@ export {
   Events,
   type ClientEvents,
   type RoomPinsUpdateDetails,
+  type VoiceStateChange,
   type BridgeEventDetails,
   type BridgeMessageCreateDetails,
   type BridgeMessageUpdateDetails,

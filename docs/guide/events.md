@@ -48,7 +48,7 @@ There are no intents. The bot receives every event about the spaces, rooms and t
 | `EmojiUpdate` | `oldEmoji`, `newEmoji` | A custom emoji was renamed |
 | `PresenceUpdate` | `oldPresence \| null`, `newPresence` | Status or activity changed |
 | `UserUpdate` | `oldUser`, `newUser` | A profile changed |
-| `VoiceStateUpdate` | `oldState`, `newState` | Someone joined, left, moved or was muted in voice |
+| `VoiceStateUpdate` | `oldState`, `newState`, `change` | Voice occupancy or flags changed |
 | `WebhooksUpdate` | `room` | Something about the room's webhooks changed: refetch with `room.fetchWebhooks()` |
 | `BridgeCreate`, `BridgeDelete` | `bridge` | A room was bridged, or a bridge was removed |
 | `BridgeUpdate` | `oldBridge`, `newBridge` | A bridge was paused, resumed, disabled or changed |
@@ -159,3 +159,21 @@ import * as messageCreate from './events/messageCreate.js';
 
 client.on(messageCreate.name, messageCreate.execute);
 ```
+
+### Join-to-create voice rooms
+
+The third argument of `VoiceStateUpdate` is metadata for **that dispatch**. A non-null
+`change.entryId` means a user entered `newState.roomId`: either a fresh join or the
+arrival half of a move. A departure (including the old-room half of a move), token
+refresh, LiveKit connection confirmation, mute/deafen/camera/share change, or state
+snapshot is **not** an entry. Check `change.changedFields` to distinguish in-place
+changes (e.g. `self_mute` vs. a moderator's `mute`). Existing two-argument listeners still work.
+
+`change.previousRoomId` and `change.movedTo` are optional for privacy. When the source
+is hidden, a move into a visible room can look like a join. An older gateway reports
+`reason: null`; a new gateway syncing an older peer reports `synced`. Neither is
+safe to use to create rooms. READY and REST snapshots describe occupancy, not arrivals.
+
+Use the full `entryId` as an idempotency key rather than `sessionId`: renewing a
+token can change the media session without a new room entry. Leaving and coming
+back creates a new key. See the [join-to-create example](https://github.com/StrafeChat/strafe.js/blob/dev/examples/join-to-create.ts).
