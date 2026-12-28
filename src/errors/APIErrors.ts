@@ -12,7 +12,10 @@ export const APIErrorCodes = {
   InvalidComponent: 'invalid_component',
   /** The space's verification level refused the message (bots are exempt). Body adds `requirement`, `level`. */
   VerificationLevel: 'verification_level',
-  /** Automod refused the message. Body adds `rule` (`repeated` | `invite` | `mentions`). */
+  /**
+   * Automod refused the message. Body adds `rule` (`repeated` | `invite` | `mentions`, or `words` |
+   * `links` for the space's own rules, which may add a `notice`, and `until` when it timed you out).
+   */
   AutomodBlocked: 'automod_blocked',
   /** The member's space profile cannot be edited by you. */
   CannotEditMemberProfile: 'cannot_edit_member_profile',

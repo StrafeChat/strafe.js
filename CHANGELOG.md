@@ -6,6 +6,12 @@ documentation describes; members starting with `_` or marked `@internal` are not
 
 ## Unreleased
 
+### Automod rules on words and links
+
+- `automod_blocked` errors can carry `rule: 'words' | 'links'`, `notice` and `until`.
+- Audit log actions `automod_rule_create`, `automod_rule_update`, `automod_rule_delete`,
+  `automod_warn`, `automod_block` and `automod_timeout`.
+
 ### Timeouts and temporary bans
 
 Both need an instance that supports them.
