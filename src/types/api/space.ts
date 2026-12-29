@@ -123,6 +123,8 @@ export interface APISpace {
   age_restricted?: boolean;
   /** Whether it keeps what messages said before an edit (absent from an older instance). */
   edit_history?: boolean;
+  /** Days after which messages are deleted, 0 for never (absent from an older instance). */
+  retention_days?: number;
   /** When it was created. */
   created_at: ISO8601Timestamp;
   /** When it last changed. */

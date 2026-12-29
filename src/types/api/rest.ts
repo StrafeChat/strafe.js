@@ -170,6 +170,8 @@ export interface RESTPatchAPISpaceJSONBody {
   age_restricted?: boolean;
   /** Keep what messages said before an edit. */
   edit_history?: boolean;
+  /** Days after which messages are deleted (0 to 3650; 0 for never). */
+  retention_days?: number;
 }
 
 /** `POST /spaces/:id/roles`. */
@@ -248,6 +250,8 @@ export interface RESTPatchAPISpaceRoomJSONBody {
   age_restricted?: boolean;
   /** A spoiler room (not sections or link rooms). */
   spoiler?: boolean;
+  /** Days after which messages are deleted: 0 follows the space, -1 for never (text and voice rooms). */
+  retention_days?: number;
 }
 
 /** `POST /spaces/:id/rooms/reorder`: a permutation of one group. */

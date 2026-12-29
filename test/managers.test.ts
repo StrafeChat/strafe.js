@@ -339,6 +339,22 @@ describe('space managers', () => {
     expect([space.federationPolicy, space.federationInstances]).toEqual([SpaceFederationPolicy.Listed, ['b.example']]);
   });
 
+  it('deletes messages once they are old', async () => {
+    const { api, space } = setup();
+    api.on('PATCH /spaces/:id', (call: { body: unknown }) => ({ ...(call.body as object), id: SPACE_ID }));
+    expect(space.retentionDays).toBe(0);
+    await space.edit({ retentionDays: 90 });
+    expect([api.last().body, space.retentionDays]).toEqual([{ retention_days: 90 }, 90]);
+    const room = space.rooms.cache.get(TEXT_ID) as TextRoom;
+    expect(room.retentionDays).toBe(0);
+    room._patch({ id: TEXT_ID, retention_days: -1 });
+    expect(room.retentionDays).toBe(-1);
+    room._patch({ id: TEXT_ID, name: 'x' });
+    expect(room.retentionDays).toBe(-1);
+    room._patch({ id: TEXT_ID, type: room.type });
+    expect(room.retentionDays).toBe(0);
+  });
+
   it('reads what a message said before', async () => {
     const { api, space } = setup();
     api.on('PATCH /spaces/:id', (call: { body: unknown }) => ({ ...(call.body as object), id: SPACE_ID }));

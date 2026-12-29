@@ -90,6 +90,9 @@ export interface SpaceRoomEditOptions {
   /** Ask people before it opens, as what is said there may give something away (not sections or
    * link rooms). */
   spoiler?: boolean;
+  /** Delete messages once they are this many days old (text and voice rooms; 0 follows the space, -1
+   * keeps everything, at most 3650). Starts 24 hours after the change. */
+  retentionDays?: number;
   /** Move into a section (`null` to move out). */
   parent?: SectionRoom | Snowflake | null;
   /** With `parent`: sync with the new section (default true). */
@@ -232,6 +235,7 @@ export class SpaceRoomManager extends DataManager<Snowflake, SpaceBasedRoom, Spa
     if (options.permissionsSynced !== undefined) body.permissions_synced = options.permissionsSynced;
     if (options.ageRestricted !== undefined) body.age_restricted = options.ageRestricted;
     if (options.spoiler !== undefined) body.spoiler = options.spoiler;
+    if (options.retentionDays !== undefined) body.retention_days = options.retentionDays;
     if (Object.keys(body).length > 0) {
       await this.client.rest.patch(Routes.spaceRoom(this.space.id, resolved.id), { body });
       resolved._patch({ id: resolved.id, ...body });

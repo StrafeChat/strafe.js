@@ -136,6 +136,12 @@ export enum Events {
   Error = 'error',
 }
 
+/** What `messageDelete` adds about the deletion. */
+export interface MessageDeleteDetails {
+  /** The room's retention deleted it, not a person. Always false on an instance its space is not hosted on. */
+  expired: boolean;
+}
+
 /** What `roomPinsUpdate` adds about the change. */
 export interface RoomPinsUpdateDetails {
   /** The message. */
@@ -230,8 +236,8 @@ export interface ClientEvents {
   messageCreate: [message: Message];
   /** Edited message: the cached copy before (or a partial message), and after. */
   messageUpdate: [oldMessage: Message | PartialMessage, newMessage: Message];
-  /** Deleted message (partial when it was not cached). */
-  messageDelete: [message: Message | PartialMessage];
+  /** Deleted message (partial when it was not cached). `expired` when the room's retention deleted it, not a person. */
+  messageDelete: [message: Message | PartialMessage, details: MessageDeleteDetails];
   /** Reaction added. */
   messageReactionAdd: [reaction: MessageReaction, user: User];
   /** Reaction removed. */

@@ -196,6 +196,8 @@ export interface GatewayMessageDeleteData extends GatewayScopedIds {
   room_id: Snowflake;
   /** The deleted message. */
   message_id: Snowflake;
+  /** The room's retention deleted it, not a person. */
+  expired?: boolean;
   /** The room's new newest message, when it changed. */
   last_message_id?: Snowflake | null;
 }

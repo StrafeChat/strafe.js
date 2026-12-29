@@ -6,6 +6,13 @@ documentation describes; members starting with `_` or marked `@internal` are not
 
 ## Unreleased
 
+### Message retention
+
+- `space.retentionDays` and `room.retentionDays`, also in `space.edit()` and `room.edit()`: messages are
+  deleted once they are that many days old. On a room `0` follows the space and `-1` keeps everything.
+- `messageDelete` has a second argument: `{ expired }` is true when that is what deleted the message, and
+  not a person.
+
 ### Edit history
 
 - `message.fetchEdits()` and `room.messages.fetchEdits()`: what a message said before each edit, in a

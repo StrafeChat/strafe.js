@@ -58,7 +58,7 @@ export async function messageDelete(client: Client, data: GatewayMessageDeleteDa
   room.messages._cache.delete(data.message_id);
   if (data.last_message_id !== undefined) setLastMessage(room, data.last_message_id);
   if (room.isThread() && room.messageCount !== null && room.messageCount > 0) room.messageCount--;
-  client.emit(Events.MessageDelete, message);
+  client.emit(Events.MessageDelete, message, { expired: data.expired === true });
 }
 
 async function reaction(client: Client, data: GatewayMessageReactionData, envelope: GatewayEnvelope, added: boolean): Promise<void> {

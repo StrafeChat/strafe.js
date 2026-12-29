@@ -98,6 +98,8 @@ export interface APISpaceRoom {
   age_restricted?: boolean;
   /** Present on a spoiler room. */
   spoiler?: boolean;
+  /** Days after which messages are deleted, -1 for never. Left out where the room follows its space. */
+  retention_days?: number;
   /** When it was created. */
   created_at: ISO8601Timestamp;
   /** When it last changed. */

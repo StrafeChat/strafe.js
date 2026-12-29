@@ -35,6 +35,9 @@ export abstract class BaseSpaceRoom extends BaseRoom {
   declare public ageRestricted: boolean;
   /** Whether it is a spoiler room: people are asked before it opens. */
   declare public spoiler: boolean;
+  /** Days after which its messages are deleted: 0 follows {@link Space.retentionDays}, -1 keeps
+   * everything. A thread is as its room is. */
+  declare public retentionDays: number;
   /** Its own permission overrides. */
   declare public readonly permissionOverwrites: PermissionOverwriteManager;
   /** @internal */
@@ -55,6 +58,7 @@ export abstract class BaseSpaceRoom extends BaseRoom {
     this.permissionsSynced = false;
     this.ageRestricted = false;
     this.spoiler = false;
+    this.retentionDays = 0;
     this._updatedAt = null;
   }
 
@@ -68,6 +72,7 @@ export abstract class BaseSpaceRoom extends BaseRoom {
     // A whole room leaves these out when they are not set.
     if (data.age_restricted !== undefined || data.type !== undefined) this.ageRestricted = data.age_restricted === true;
     if (data.spoiler !== undefined || data.type !== undefined) this.spoiler = data.spoiler === true;
+    if (data.retention_days !== undefined || data.type !== undefined) this.retentionDays = data.retention_days ?? 0;
     if (data.updated_at !== undefined) this._updatedAt = data.updated_at;
     if (data.permission_overrides !== undefined || data.user_overrides !== undefined) {
       this.permissionOverwrites._setFrom(data.permission_overrides, data.user_overrides);
