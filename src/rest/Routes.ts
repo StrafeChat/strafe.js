@@ -141,6 +141,7 @@ export const Routes = {
   roomMessageReaction: (roomId: Snowflake, messageId: Snowflake, emoji: string): RouteLike =>
     path`/rooms/${roomId}/messages/${messageId}/reactions/${emojiSegment(emoji)}`,
   /** `PUT`, `DELETE /rooms/:id/messages/:msgId/pin`. */
+  roomMessageEdits: (roomId: Snowflake, messageId: Snowflake): RouteLike => path`/rooms/${roomId}/messages/${messageId}/edits`,
   roomMessagePin: (roomId: Snowflake, messageId: Snowflake): RouteLike => path`/rooms/${roomId}/messages/${messageId}/pin`,
   /** `POST /rooms/:id/messages/:msgId/threads` (start a thread from a message). */
   roomMessageThreads: (roomId: Snowflake, messageId: Snowflake): RouteLike => path`/rooms/${roomId}/messages/${messageId}/threads`,
@@ -162,6 +163,8 @@ export const Routes = {
   roomVoiceStates: (roomId: Snowflake): RouteLike => path`/rooms/${roomId}/voice/states`,
   /** `POST /rooms/:id/voice/join` (a token for the room's media server). */
   roomVoiceJoin: (roomId: Snowflake): RouteLike => path`/rooms/${roomId}/voice/join`,
+  /** `PATCH /rooms/:id/stage/:userId` (stages: hands, and who is on stage). */
+  roomStage: (roomId: Snowflake, userId: Snowflake = '@me'): RouteLike => path`/rooms/${roomId}/stage/${userId}`,
   /** `POST /voice/leave`. */
   voiceLeave: (): RouteLike => '/voice/leave',
   /** `PATCH /voice/state` (own mute / deafen). */
@@ -221,6 +224,9 @@ export const Routes = {
     path`/spaces/${spaceId}/members/${userId}/roles/${roleId}`,
   /** `PATCH`, `DELETE /spaces/:id/members/:userId/voice` (moderate / disconnect). */
   spaceMemberVoice: (spaceId: Snowflake, userId: Snowflake): RouteLike => path`/spaces/${spaceId}/members/${userId}/voice`,
+
+  /** `PUT`, `DELETE /spaces/:id/members/:userId/timeout`. */
+  spaceMemberTimeout: (spaceId: Snowflake, userId: Snowflake): RouteLike => path`/spaces/${spaceId}/members/${userId}/timeout`,
 
   /** `GET /spaces/:id/bans`. */
   spaceBans: (spaceId: Snowflake): RouteLike => path`/spaces/${spaceId}/bans`,
@@ -310,6 +316,17 @@ export const Routes = {
   bridgeBlocks: (bridgeId: Snowflake): RouteLike => path`/bridges/${bridgeId}/blocks`,
   /** `PUT`, `DELETE /bridges/:id/blocks/:puppetId`. */
   bridgeBlock: (bridgeId: Snowflake, puppetId: Snowflake): RouteLike => path`/bridges/${bridgeId}/blocks/${puppetId}`,
+  /** `/applications/:id/commands`: the commands an application declares. */
+  applicationCommands: (applicationId: Snowflake): RouteLike => path`/applications/${applicationId}/commands`,
+  /** `/applications/:id/commands/:id`. */
+  applicationCommand: (applicationId: Snowflake, commandId: Snowflake): RouteLike => path`/applications/${applicationId}/commands/${commandId}`,
+  /** `/interactions/:id/callback`: a bot's first answer. */
+  interactionCallback: (interactionId: Snowflake): RouteLike => path`/interactions/${interactionId}/callback`,
+  /** `/interactions/:id/messages`: further answers. */
+  interactionMessages: (interactionId: Snowflake): RouteLike => path`/interactions/${interactionId}/messages`,
+  /** `/interactions/:id/messages/@original`: the first answer. */
+  interactionOriginal: (interactionId: Snowflake): RouteLike => `${path`/interactions/${interactionId}/messages`}/@original` as RouteLike,
+
   /** `GET`, `PUT /users/@me/bridge-consent`. */
   userBridgeConsent: (): RouteLike => '/users/@me/bridge-consent',
   /** `GET`, `PUT /spaces/:id/members/@me/bridge-consent`. */
@@ -355,7 +372,7 @@ export function routeTemplate(path: string): string {
 }
 
 /**
- * The id a request is queued under: the first id in the path (the room, space, webhook or bridge).
+ * The id a request is queued under: the first id in the path (the room, space, webhook, bridge or interaction).
  * Requests with the same route template and major parameter run one at a time, in order, so
  * messages to one room (or through one webhook or bridge) keep their order while others are not
  * held up.
@@ -363,6 +380,6 @@ export function routeTemplate(path: string): string {
  * @param path - A path relative to the API base.
  */
 export function majorParameter(path: string): string {
-  const match = /^\/(?:rooms|spaces|webhooks|bridges)\/(\d+)/.exec(path);
+  const match = /^\/(?:rooms|spaces|webhooks|bridges|interactions)\/(\d+)/.exec(path);
   return match?.[1] ?? 'global';
 }

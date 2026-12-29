@@ -94,6 +94,12 @@ export interface APISpaceRoom {
   position: number;
   /** Whether the room is end-to-end encrypted (bots cannot read or post there). */
   e2ee_enabled: boolean;
+  /** Present when the room itself is marked for people aged 18 and over. */
+  age_restricted?: boolean;
+  /** Present on a spoiler room. */
+  spoiler?: boolean;
+  /** Days after which messages are deleted, -1 for never. Left out where the room follows its space. */
+  retention_days?: number;
   /** When it was created. */
   created_at: ISO8601Timestamp;
   /** When it last changed. */
@@ -108,6 +114,8 @@ export interface APISpaceRoom {
   user_limit?: number;
   /** Voice: bitrate in bits per second. */
   bitrate?: number;
+  /** Voice: a stage, where everyone arrives in the audience. Absent otherwise. */
+  stage?: boolean;
   /** Newest message id. */
   last_message_id?: Snowflake;
   /** Your read position. */

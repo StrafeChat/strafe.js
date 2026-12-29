@@ -106,13 +106,46 @@ connection ends.
 
 ## Where a bot can join
 
-- Voice rooms of spaces hosted on the bot's own instance, if its roles allow **Connect** (and
-  **Speak**, to be heard). The bot counts toward the room's user limit.
-- Not PM calls, and not voice rooms of a space hosted on another instance (the instance answers
-  `403` with code `bot_voice_room`).
+- Voice rooms of any space it is in, if its roles allow **Connect** (and **Speak**, to be heard). The
+  bot counts toward the room's user limit.
+- For a space hosted on another instance, the call runs on that instance's media server and the bot
+  connects to it directly, so its address must be reachable from where the bot runs. This needs the
+  bot's own instance to run equinox from 2026-12-23 or later.
+- Stages, where everyone arrives in the audience: see below.
+- Not PM calls (the instance answers `403` with code `bot_voice_room`).
 
 A moderator can mute, deafen, move or disconnect a bot like anyone else. When the bot is
 disconnected or moved, the connection is destroyed (`stateChange` to `destroyed`).
+
+## Stages
+
+A stage is a voice room with `room.stage` set: everyone arrives in the audience, and moderators
+(Mute Members) bring people up to speak. A bot arrives in the audience too. `connection.canSpeak` is
+`false` there and what the player plays is not heard, until a moderator brings the bot up; a bot goes
+straight up, without an invitation to answer.
+
+```ts
+const connection = await joinVoiceRoom(client, stageId);
+connection.on('speaking', (canSpeak) => {
+  if (canSpeak) connection.player.play(createAudioResource('./music/intro.mp3'));
+  else connection.player.stop();
+});
+```
+
+With Mute Members in the room a bot can also run a stage. It needs no media connection for that:
+
+```ts
+const stage = await space.rooms.create({ name: 'Town hall', type: RoomType.SpaceVoice, stage: true });
+
+client.on(Events.VoiceStateUpdate, async (_old, state) => {
+  if (state.roomId === stage.id && state.handRaisedTimestamp !== null) await state.setSpeaker();
+});
+```
+
+`state.setSpeaker()` brings up someone who raised a hand and invites someone who did not
+(`state.invitedToSpeak`), `state.setSpeaker(false)` moves them to the audience, and
+`state.lowerHand()` takes a hand down. Stages need an instance that supports them; on an older one,
+`stage` is ignored and you get an ordinary voice room.
 
 ## Errors
 

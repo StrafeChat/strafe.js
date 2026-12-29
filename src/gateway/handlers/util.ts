@@ -44,6 +44,28 @@ export async function textRoomOf(client: Client, data: { room_id?: Snowflake | u
   }
 }
 
+/**
+ * Runs `then` with the room of {@link textRoomOf}, right away when it is cached: only then can
+ * `Client._collect` tell which listeners an event called.
+ *
+ * @internal
+ */
+export function withTextRoom(
+  client: Client,
+  data: { room_id?: Snowflake | undefined },
+  envelope: GatewayEnvelope,
+  then: (room: TextBasedRoom) => void,
+): void | Promise<void> {
+  const cached = client.rooms.cache.get(nonEmpty(data.room_id) ?? nonEmpty(envelope.room_id) ?? '');
+  if (cached) {
+    if (cached.isTextBased()) then(cached);
+    return;
+  }
+  return textRoomOf(client, data, envelope).then((room) => {
+    if (room) then(room);
+  });
+}
+
 /** Emits `roomCreate`, or `threadCreate` for a thread. @internal */
 export function emitRoomCreate(client: Client, room: AnyRoom, newlyCreated = false): void {
   if (room.isThread()) client.emit(Events.ThreadCreate, room, newlyCreated);

@@ -1,3 +1,4 @@
+import type { APIActionRow } from './component.js';
 import type { Snowflake } from '../../util/Snowflake.js';
 import type { APIPermissionsWrite, APIPresence, ISO8601Timestamp, PresenceStatus } from './common.js';
 import type { APIEmbed, APIMessage, APIPin, APIReactionSummary } from './message.js';
@@ -17,6 +18,8 @@ export interface RESTPostAPIRoomMessageJSONBody {
   attachments?: Snowflake[];
   /** Embeds (bots only, up to 10, Embed Links permission). */
   embeds?: APIEmbed[];
+  /** Buttons and menus (bots only, up to 5 rows, beside a text, embed or file). */
+  components?: APIActionRow[];
   /** Ignored in plain rooms. */
   mentions?: Snowflake[];
   /** Ignored in plain rooms. */
@@ -31,6 +34,8 @@ export interface RESTPatchAPIRoomMessageJSONBody {
   plaintext?: string;
   /** New embeds; absent keeps them, `[]` or `null` removes them. */
   embeds?: APIEmbed[] | null;
+  /** New buttons and menus; absent keeps them, `[]` or `null` removes them. */
+  components?: APIActionRow[] | null;
 }
 
 /** Query of `GET /rooms/:id/messages`: at most one of `before`, `after`, `around`. */
@@ -157,6 +162,16 @@ export interface RESTPatchAPISpaceJSONBody {
   automod_flags?: number;
   /** 0-50. */
   automod_mention_limit?: number;
+  /** 0-2. */
+  federation_policy?: 0 | 1 | 2;
+  /** 1-100 domains, with policy 2 only. */
+  federation_instances?: string[];
+  /** For people aged 18 and over only. */
+  age_restricted?: boolean;
+  /** Keep what messages said before an edit. */
+  edit_history?: boolean;
+  /** Days after which messages are deleted (0 to 3650; 0 for never). */
+  retention_days?: number;
 }
 
 /** `POST /spaces/:id/roles`. */
@@ -199,6 +214,20 @@ export interface RESTPostAPISpaceRoomJSONBody {
   user_limit?: number;
   /** Voice: bitrate. */
   bitrate?: number;
+  /** Voice: make it a stage, where everyone arrives in the audience. Cannot be changed later. */
+  stage?: boolean;
+  /** For people aged 18 and over only (not sections). */
+  age_restricted?: boolean;
+  /** A spoiler room (not sections or link rooms). */
+  spoiler?: boolean;
+}
+
+/** `PATCH /rooms/:id/stage/:userId` (answers 204). */
+export interface RESTPatchAPIRoomStageJSONBody {
+  /** Raise (your own only) or lower a hand. */
+  hand_raised?: boolean;
+  /** Bring on stage (or invite, when they did not raise a hand), or move to the audience. */
+  speaker?: boolean;
 }
 
 /** `PATCH /spaces/:id/rooms/:roomId` (answers 204; position is not accepted here). */
@@ -217,6 +246,12 @@ export interface RESTPatchAPISpaceRoomJSONBody {
   bitrate?: number;
   /** Sync with the section's overrides (needs Manage Roles). */
   permissions_synced?: boolean;
+  /** For people aged 18 and over only (not sections). */
+  age_restricted?: boolean;
+  /** A spoiler room (not sections or link rooms). */
+  spoiler?: boolean;
+  /** Days after which messages are deleted: 0 follows the space, -1 for never (text and voice rooms). */
+  retention_days?: number;
 }
 
 /** `POST /spaces/:id/rooms/reorder`: a permutation of one group. */
@@ -286,6 +321,16 @@ export interface RESTPutAPISpaceMemberJSONBody {
 /** `POST /spaces/:id/bans/:userId`. */
 export interface RESTPostAPISpaceBanJSONBody {
   /** Shown in the ban list and audit log. */
+  reason?: string;
+  /** Seconds until it lifts itself; left out, it stays. */
+  duration?: number;
+}
+
+/** `PUT /spaces/:id/members/:userId/timeout`. */
+export interface RESTPutAPISpaceMemberTimeoutJSONBody {
+  /** Seconds from now, a minute to 28 days. */
+  duration: number;
+  /** For the moderators and the audit log. */
   reason?: string;
 }
 

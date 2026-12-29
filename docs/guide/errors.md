@@ -57,8 +57,11 @@ add a slug in `error.code`:
 | `APIErrorCodes` | `code` | Meaning |
 | --- | --- | --- |
 | `InvalidEmbed` | `invalid_embed` | An embed broke a rule; `error.path` says where |
+| `InvalidComponent` | `invalid_component` | A button, menu or form broke a rule; `error.path` says where |
+| `RoomEncrypted` | `room_encrypted` | The room is end-to-end encrypted |
 | `VerificationLevel` | `verification_level` | The space's verification level refused the message (bots are exempt) |
 | `AutomodBlocked` | `automod_blocked` | Automod refused the message; `rawError.rule` says which rule |
+| `RecipientSuspended` | `recipient_suspended` | Your bot's instance has blocked the person this PM is with |
 | `CannotEditMemberProfile` | `cannot_edit_member_profile` | You may not edit this member's space profile |
 | `RoomFull` | `room_full` | The voice room is full |
 | `InsufficientScope` | `insufficient_scope` | An OAuth2 token reached a route its scopes do not allow |

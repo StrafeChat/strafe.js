@@ -2,6 +2,7 @@ import type { Collection } from '../util/Collection.js';
 import type { Snowflake } from '../util/Snowflake.js';
 import type { Client } from './Client.js';
 import type { SpaceEmoji } from '../structures/Emoji.js';
+import type { Interaction } from '../structures/Interaction.js';
 import type { Message, PartialMessage } from '../structures/Message.js';
 import type { MessageReaction } from '../structures/MessageReaction.js';
 import type { Presence } from '../structures/Presence.js';
@@ -123,6 +124,8 @@ export enum Events {
   BridgePuppetBlock = 'bridgePuppetBlock',
   /** Bridge feed: a moderator unblocked a bridged user. */
   BridgePuppetUnblock = 'bridgePuppetUnblock',
+  /** Someone used one of the bot's commands, is typing an option with autocomplete, pressed a button or menu, or sent a form. */
+  InteractionCreate = 'interactionCreate',
   /** Every gateway frame, raw. */
   Raw = 'raw',
   /** Diagnostic messages. */
@@ -131,6 +134,12 @@ export enum Events {
   Warn = 'warn',
   /** An error, such as one thrown by an event listener. */
   Error = 'error',
+}
+
+/** What `messageDelete` adds about the deletion. */
+export interface MessageDeleteDetails {
+  /** The room's retention deleted it, not a person. Always false on an instance its space is not hosted on. */
+  expired: boolean;
 }
 
 /** What `roomPinsUpdate` adds about the change. */
@@ -227,8 +236,8 @@ export interface ClientEvents {
   messageCreate: [message: Message];
   /** Edited message: the cached copy before (or a partial message), and after. */
   messageUpdate: [oldMessage: Message | PartialMessage, newMessage: Message];
-  /** Deleted message (partial when it was not cached). */
-  messageDelete: [message: Message | PartialMessage];
+  /** Deleted message (partial when it was not cached). `expired` when the room's retention deleted it, not a person. */
+  messageDelete: [message: Message | PartialMessage, details: MessageDeleteDetails];
   /** Reaction added. */
   messageReactionAdd: [reaction: MessageReaction, user: User];
   /** Reaction removed. */
@@ -305,6 +314,8 @@ export interface ClientEvents {
   bridgePuppetBlock: [details: BridgePuppetBlockDetails];
   /** Bridge feed: a bridged user was unblocked. */
   bridgePuppetUnblock: [details: BridgePuppetBlockDetails];
+  /** Someone used a command, is typing an option with autocomplete, pressed a button or menu, or sent a form. */
+  interactionCreate: [interaction: Interaction];
   /** A raw gateway frame. */
   raw: [packet: unknown];
   /** Diagnostics. */

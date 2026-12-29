@@ -27,6 +27,16 @@ export interface APIRole {
   bot_id?: Snowflake;
 }
 
+/** Whose accounts may join a space (`federation_policy`), bots included. */
+export enum SpaceFederationPolicy {
+  /** Anyone's. */
+  Anyone = 0,
+  /** Those of the instance hosting the space. */
+  LocalOnly = 1,
+  /** Those, and those of the instances listed. */
+  Listed = 2,
+}
+
 /** Verification levels (who may post in a space). Bots are exempt. */
 export enum SpaceVerificationLevel {
   /** Anyone. */
@@ -105,6 +115,16 @@ export interface APISpace {
   automod_flags: number;
   /** Mentions per message before automod refuses (0 = off). */
   automod_mention_limit: number;
+  /** Whose accounts may join (absent from an older instance). */
+  federation_policy?: SpaceFederationPolicy;
+  /** The instances let in under policy 2, by domain. */
+  federation_instances?: string[];
+  /** Whether nobody under 18 can join or see its rooms (absent from an older instance). */
+  age_restricted?: boolean;
+  /** Whether it keeps what messages said before an edit (absent from an older instance). */
+  edit_history?: boolean;
+  /** Days after which messages are deleted, 0 for never (absent from an older instance). */
+  retention_days?: number;
   /** When it was created. */
   created_at: ISO8601Timestamp;
   /** When it last changed. */
@@ -246,6 +266,22 @@ export interface APIInvitePreview {
   inviter: { display_name: string } | null;
   /** Members in the space. */
   member_count: number;
+  /** The space is on another instance and lets nobody in from this one. */
+  closed?: boolean;
+}
+
+/** A member who can only read for a while. */
+export interface APISpaceTimeout {
+  /** The member. */
+  user_id: Snowflake;
+  /** When it ends. */
+  until: ISO8601Timestamp;
+  /** Reason given. */
+  reason: string;
+  /** Since when. */
+  created_at: ISO8601Timestamp;
+  /** The moderator, when known. */
+  by?: Snowflake;
 }
 
 /** A ban. */
@@ -258,6 +294,8 @@ export interface APIBan {
   banned_by: Snowflake;
   /** When. */
   created_at: ISO8601Timestamp;
+  /** When it lifts itself; absent for a ban that stays. */
+  expires_at?: ISO8601Timestamp;
   /** The banned user, when known. */
   user?: APIUserSummary;
   /** The moderator, when known. */
@@ -276,6 +314,14 @@ export type AuditLogActionType =
   | 'member_kick'
   | 'member_ban_add'
   | 'member_ban_remove'
+  | 'member_timeout'
+  | 'member_timeout_end'
+  | 'automod_rule_create'
+  | 'automod_rule_update'
+  | 'automod_rule_delete'
+  | 'automod_warn'
+  | 'automod_block'
+  | 'automod_timeout'
   | 'member_roles_update'
   | 'invite_create'
   | 'invite_delete'
@@ -285,6 +331,8 @@ export type AuditLogActionType =
   | 'override_update'
   | 'override_delete'
   | 'bot_add'
+  | 'bot_blocked'
+  | 'member_blocked'
   | 'ownership_transfer'
   | 'member_voice_mute'
   | 'member_voice_deafen'

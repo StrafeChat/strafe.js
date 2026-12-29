@@ -58,6 +58,7 @@ There are no intents. The bot receives every event about the spaces, rooms and t
 | `BridgeReactionAdd`, `BridgeReactionRemove` | `details` | Bridge feed: someone reacted to a message with copies |
 | `BridgeOptOut` | `details` | Bridge feed: someone said no to bridges; delete their copies |
 | `BridgePuppetBlock`, `BridgePuppetUnblock` | `details` | Bridge feed: a moderator blocked or unblocked a bridged user |
+| `InteractionCreate` | `interaction` | Someone ran a [command](./commands.md), typed an autocomplete option, or used a [button, menu or form](./components.md) |
 | `Raw` | `packet` | Every gateway frame |
 | `Debug` | `message: string` | Diagnostics |
 | `Warn` | `message: string` | A non-fatal problem, such as a gateway error frame or an unsupported option |

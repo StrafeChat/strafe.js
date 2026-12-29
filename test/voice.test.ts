@@ -213,7 +213,7 @@ describe('E2EEDevice', () => {
 
     const content = { room: bot.roomFid('55'), room_id: '55', identity: '@1:test.local.abc', key_index: 3, key: 'a2V5' };
     const sent = await bot.sendEncrypted(TO_DEVICE_CALL_KEY, content, ['2']);
-    expect(sent).toBe(1);
+    expect(sent).toEqual({ devices: 1, unreached: [] });
     await person.drain();
 
     expect(received).toEqual([{ type: TO_DEVICE_CALL_KEY, senderFid: '@1:test.local', content }]);
@@ -229,4 +229,24 @@ describe('E2EEDevice', () => {
     expect(bot.fidOf('7')).toBe('@999:other.example');
     await bot.destroy();
   });
+
+  it('names a room of a space hosted elsewhere as its host does', async () => {
+    const bot = await E2EEDevice.create(keyServer().client('1'));
+    bot.learnRoom('55', 'host.example', '888');
+    expect(bot.roomFid('55')).toBe('!888:host.example');
+    bot.learnRoom('56', undefined, undefined);
+    expect(bot.roomFid('56')).toBe('!56:test.local');
+    await bot.destroy();
+  });
+
+  it('says who a key did not reach, and reaches them once their devices can be seen', async () => {
+    const server = keyServer();
+    const bot = await E2EEDevice.create(server.client('1'));
+    const content = { room_id: '55', identity: '@1:test.local.abc', key_index: 0, key: 'a2V5' };
+    expect(await bot.sendEncrypted(TO_DEVICE_CALL_KEY, content, ['2'])).toEqual({ devices: 0, unreached: ['2'] });
+    const person = await E2EEDevice.create(server.client('2'));
+    expect(await bot.sendEncrypted(TO_DEVICE_CALL_KEY, content, ['2'], true)).toEqual({ devices: 1, unreached: [] });
+    await bot.destroy();
+    await person.destroy();
+  }, 30_000);
 });

@@ -1,3 +1,4 @@
+import type { GatewayInteractionCreateData } from './command.js';
 import type { Snowflake } from '../../util/Snowflake.js';
 import type { APIActivity, APIPresence, ISO8601Timestamp } from './common.js';
 import type { APIMessage } from './message.js';
@@ -195,6 +196,8 @@ export interface GatewayMessageDeleteData extends GatewayScopedIds {
   room_id: Snowflake;
   /** The deleted message. */
   message_id: Snowflake;
+  /** The room's retention deleted it, not a person. */
+  expired?: boolean;
   /** The room's new newest message, when it changed. */
   last_message_id?: Snowflake | null;
 }
@@ -647,6 +650,7 @@ export interface GatewayDispatchDataMap {
   BRIDGE_OPTOUT: GatewayBridgeOptOutData;
   BRIDGE_PUPPET_BLOCK: GatewayBridgePuppetBlockData;
   BRIDGE_PUPPET_UNBLOCK: GatewayBridgePuppetBlockData;
+  INTERACTION_CREATE: GatewayInteractionCreateData;
 }
 
 /**

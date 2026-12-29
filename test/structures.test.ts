@@ -112,7 +112,7 @@ describe('users', () => {
     expect(partial.partial).toBe(false);
   });
 
-  it('patches the client user in place and refuses PMs', async () => {
+  it('patches the client user in place and refuses an encrypted PM', async () => {
     const { client } = setup();
     expect(client.user).toBeInstanceOf(ClientUser);
     expect(client.users._add({ id: BOT_ID, display_name: 'New' })).toBe(client.user);

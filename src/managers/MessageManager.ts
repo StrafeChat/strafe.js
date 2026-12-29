@@ -16,6 +16,14 @@ import type { Snowflake } from '../util/Snowflake.js';
 import { SnowflakeUtil } from '../util/Snowflake.js';
 import { CachedManager } from './BaseManager.js';
 
+/** What a message said before an edit. */
+export interface MessageVersion {
+  /** Its text then. */
+  content: string;
+  /** When that text was written. */
+  writtenAt: Date;
+}
+
 /** Options to fetch one message. */
 export interface FetchMessageOptions {
   /** The message. */
@@ -160,17 +168,34 @@ export class MessageManager<InSpace extends boolean = boolean> extends CachedMan
   }
 
   /**
-   * Edits a message (your own; text and embeds only).
+   * Edits a message (your own; text, embeds and components only). In an end-to-end encrypted room
+   * that is an answer to an interaction, the only message a bot has there.
    *
    * @param message - The message or id.
    * @param options - Text or {@link MessageEditOptions}.
    */
   public async edit(message: MessageResolvable, options: string | MessageEditOptions): Promise<Message<InSpace>> {
-    if (this.room.isEncrypted()) throw new StrafeError(this.room.isPM() ? ErrorCodes.PMsEncrypted : ErrorCodes.RoomEncrypted);
     const id = typeof message === 'string' ? message : message.id;
+    if (this.room.isEncrypted()) {
+      if (this.room.isPM()) throw new StrafeError(ErrorCodes.PMsEncrypted);
+      const known = typeof message === 'string' ? this._cache.get(message) : message;
+      if (known?.encrypted) throw new StrafeError(ErrorCodes.RoomEncrypted);
+    }
     const body = resolveMessageEdit(this.client, options);
     const data = await this.client.rest.patch<APIMessage>(Routes.roomMessage(this.room.id, id), { body });
     return this._add(data);
+  }
+
+  /**
+   * What a message said before each edit, newest first: your own message's, or anyone's with Manage
+   * Messages. Only in a space that keeps it ({@link Space.editHistory}), and for 30 days.
+   *
+   * @param message - The message or id.
+   */
+  public async fetchEdits(message: MessageResolvable): Promise<MessageVersion[]> {
+    const id = typeof message === 'string' ? message : message.id;
+    const data = await this.client.rest.get<{ items: { content: string; written_at: string }[] }>(Routes.roomMessageEdits(this.room.id, id));
+    return data.items.map((item) => ({ content: item.content, writtenAt: new Date(item.written_at) }));
   }
 
   /**

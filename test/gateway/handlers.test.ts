@@ -167,8 +167,9 @@ describe('messages', () => {
     const env = { room_id: TEXT_ID, space_id: SPACE_ID };
     await send('MESSAGE_CREATE', message('730'), env);
     await send('MESSAGE_DELETE', { room_id: TEXT_ID, space_id: SPACE_ID, message_id: '730', last_message_id: '99' }, env);
-    await send('MESSAGE_DELETE', { room_id: TEXT_ID, space_id: SPACE_ID, message_id: '731' }, env);
+    await send('MESSAGE_DELETE', { room_id: TEXT_ID, space_id: SPACE_ID, message_id: '731', expired: true }, env);
     expect(deleted[0]?.[0].content).toBe('hello');
+    expect(deleted.map((d) => d[1])).toEqual([{ expired: false }, { expired: true }]);
     expect(deleted[1]?.[0].partial).toBe(true);
     expect(deleted[1]?.[0].id).toBe('731');
     const room = client.rooms.cache.get(TEXT_ID);

@@ -18,6 +18,7 @@ import {
   bridgeUpdate,
   webhooksUpdate,
 } from './bridges.js';
+import { interactionCreate } from './interactions.js';
 import {
   pmRoomUpsert,
   roleOverrideDelete,
@@ -110,6 +111,7 @@ export const DispatchHandlers: { [T in keyof GatewayDispatchDataMap]?: DispatchH
   BRIDGE_OPTOUT: bridgeOptOut,
   BRIDGE_PUPPET_BLOCK: bridgePuppetBlock,
   BRIDGE_PUPPET_UNBLOCK: bridgePuppetUnblock,
+  INTERACTION_CREATE: interactionCreate,
 };
 
 /**

@@ -8,10 +8,21 @@ import type { RateLimitData, RequestBody } from '../rest/types.js';
 export const APIErrorCodes = {
   /** An embed broke a limit; `error.path` says where. */
   InvalidEmbed: 'invalid_embed',
+  /** A button, menu or form broke a rule; `error.path` says where. */
+  InvalidComponent: 'invalid_component',
   /** The space's verification level refused the message (bots are exempt). Body adds `requirement`, `level`. */
   VerificationLevel: 'verification_level',
-  /** Automod refused the message. Body adds `rule` (`repeated` | `invite` | `mentions`). */
+  /**
+   * Automod refused the message. Body adds `rule` (`repeated` | `invite` | `mentions`, or `words` |
+   * `links` for the space's own rules, which may add a `notice`, and `until` when it timed you out).
+   */
   AutomodBlocked: 'automod_blocked',
+  /** The other side of this PM lives on another instance, and this instance has blocked them. */
+  RecipientSuspended: 'recipient_suspended',
+  /** An age-restricted announcement room is not followed, nor its messages published. */
+  AgeRestricted: 'age_restricted',
+  /** The space does not keep what messages said before an edit, or the room is encrypted. */
+  NoEditHistory: 'no_edit_history',
   /** The member's space profile cannot be edited by you. */
   CannotEditMemberProfile: 'cannot_edit_member_profile',
   /** The voice room is full. */

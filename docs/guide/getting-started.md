@@ -14,7 +14,7 @@ See [Coming from discord.js](./coming-from-discord-js.md) for the full mapping.
 :::
 
 Every instance is independent, so every client names the instance its bot belongs to. PMs are
-end-to-end encrypted, and a bot cannot read or post in an encrypted room
+end-to-end encrypted, and in an encrypted room a bot reads no messages and only answers commands
 ([Limits and differences](./limits.md#encryption-and-what-a-bot-can-see)).
 
 ## Requirements
@@ -86,4 +86,7 @@ There is no default: a missing instance throws `InstanceMissing`.
 
 - [Your first bot](./first-bot.md)
 - [Events](./events.md)
+- [Commands](./commands.md)
+- [Buttons, menus and forms](./components.md)
+- [Without a gateway connection](./http-endpoint.md)
 - [Examples](../examples.md)

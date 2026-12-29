@@ -31,6 +31,8 @@ export * from './types/api/index.js';
 export * from './builders/Colors.js';
 export { EmbedBuilder, EmbedLimits, validateEmbed, validateEmbeds, type EmbedAuthorOptions, type EmbedFooterOptions, type EmbedData } from './builders/EmbedBuilder.js';
 export * from './builders/AttachmentBuilder.js';
+export * from './builders/CommandBuilders.js';
+export * from './builders/ComponentBuilders.js';
 
 // More utilities
 export * from './util/Options.js';
@@ -40,7 +42,7 @@ export { normalizeArray, isJSONEncodable, codePointLength, type If, type Awaitab
 export { BulkDeleteError } from './errors/BulkDeleteError.js';
 
 // Client
-export { Client, type ClientApplication, type ClientOptions, type ClientOptionsResolved } from './client/Client.js';
+export { Client, type ClientApplication, type ClientOptions, type ClientOptionsResolved, type LoginOptions } from './client/Client.js';
 export {
   WebSocketManager,
   Status,
@@ -53,6 +55,7 @@ export {
 export {
   Events,
   type ClientEvents,
+  type MessageDeleteDetails,
   type RoomPinsUpdateDetails,
   type BridgeEventDetails,
   type BridgeMessageCreateDetails,
@@ -82,7 +85,18 @@ export {
   type MessageSystemData,
   type MessageMasquerade,
   type MessageMasqueradeBridge,
+  type MessageInteraction,
 } from './structures/Message.js';
+export { ApplicationCommand } from './structures/ApplicationCommand.js';
+export * from './structures/Interaction.js';
+export {
+  InteractionCollector,
+  type AwaitMessageComponentOptions,
+  type AwaitModalSubmitOptions,
+  type MessageComponentCollectorOptions,
+} from './structures/InteractionCollector.js';
+export { ModalSubmitFields } from './structures/ModalSubmitFields.js';
+export { CommandInteractionOptionResolver, type InteractionRoom } from './structures/CommandInteractionOptionResolver.js';
 export { Webhook, type WebhookCreateOptions, type WebhookEditOptions } from './structures/Webhook.js';
 export {
   resolveAllowedMentions,
@@ -126,6 +140,7 @@ export {
   resolveMessageCreate,
   resolveMessageEdit,
   type BaseMessageOptions,
+  type ActionRowResolvable,
   type MessageCreateOptions,
   type MessageReplyOptions,
   type MessageEditOptions,
@@ -166,8 +181,12 @@ export * from './managers/PermissionOverwriteManager.js';
 export * from './managers/ThreadManager.js';
 export * from './managers/ThreadMemberManager.js';
 export * from './managers/VoiceStateManager.js';
+export * from './managers/ApplicationCommandManager.js';
 export * from './managers/BridgeManager.js';
 export * from './managers/BridgePuppetManager.js';
+
+// Bots without a gateway connection
+export { createEndpoint, toNodeListener, verifyEndpointRequest, type EndpointHandler, type EndpointOptions } from './http/Endpoint.js';
 
 // OAuth2
 export * from './oauth2/index.js';

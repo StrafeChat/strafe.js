@@ -45,6 +45,37 @@ describe('voice states', () => {
   });
 });
 
+describe('stages', () => {
+  it('reads who is on stage and who asked, and answers them', async () => {
+    const { api, space } = setup();
+    const base = { room_id: VOICE_ID, session_id: 's', self_mute: true, self_deaf: false, mute: false, deaf: false, self_video: false, self_stream: false, priority_speaker: false, connected: true, joined_at: now, token_issued_at: now };
+    api.on('GET /rooms/:id/voice/states', { states: [{ ...base, user_id: OWNER_ID, suppress: true, hand_raised_at: now }], call: null });
+    api.on('PATCH /rooms/:id/stage/:id', undefined);
+    const state = (await space.voiceStates.fetch(VOICE_ID)).get(OWNER_ID)!;
+    expect(state).toMatchObject({ speaker: false, suppress: true, invitedToSpeak: false, handRaisedTimestamp: Date.parse(now) });
+    await state.setSpeaker();
+    expect(api.last()).toMatchObject({ method: 'PATCH', body: { speaker: true } });
+    expect(api.last().path).toContain(`/rooms/${VOICE_ID}/stage/${OWNER_ID}`);
+    await state.lowerHand();
+    expect(api.last().body).toEqual({ hand_raised: false });
+    // The wire leaves out what is not so: a whole state on stage has no hand any more.
+    state._patch({ ...base, suppress: false, speaker: true });
+    expect(state).toMatchObject({ speaker: true, handRaisedTimestamp: null });
+    state._patch({ left: true });
+    expect(state.speaker).toBe(false);
+    await expect(state.setSpeaker()).rejects.toThrow(TypeError);
+  });
+
+  it('makes a stage and knows one', async () => {
+    const { api, space } = setup();
+    api.on('POST /spaces/:id/rooms', { id: '77', type: 4, name: 'Town hall', space_id: space.id, stage: true, position: 0, created_at: now, updated_at: now });
+    const room = await space.rooms.create({ name: 'Town hall', type: RoomType.SpaceVoice, stage: true });
+    expect(api.last().body).toEqual({ name: 'Town hall', type: 4, stage: true });
+    expect(room.stage).toBe(true);
+    expect((space.rooms.cache.get(VOICE_ID) as VoiceRoom).stage).toBe(false);
+  });
+});
+
 describe('small structures', () => {
   it('typing, presence and activities', () => {
     const { client, space } = setup();

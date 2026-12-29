@@ -10,6 +10,7 @@ import type { PMRoom } from '../src/structures/rooms/PMRoom.js';
 import type { TextRoom } from '../src/structures/rooms/TextRoom.js';
 import type { VoiceRoom } from '../src/structures/rooms/VoiceRoom.js';
 import { RoomType } from '../src/types/api/room.js';
+import { SpaceFederationPolicy } from '../src/types/api/space.js';
 import { PermissionFlagsBits as P } from '../src/util/PermissionsBitField.js';
 import {
   BOT_ID,
@@ -45,7 +46,21 @@ describe('sending', () => {
     expect(api.last().path).toBe(`/rooms/${GROUP_ID}/messages`);
   });
 
-  it('refuses encrypted rooms, PMs, empty and oversized messages without a request', async () => {
+  it('sends in a plaintext PM, opening it for User#send', async () => {
+    const { api, client } = setup();
+    api.on('POST /rooms/:id/messages', (call: { body: { plaintext?: string } }) => message('101', { room_id: PM_ID, plaintext: call.body.plaintext ?? '', sender_id: BOT_ID }));
+    const pm = client.rooms.cache.get(PM_ID) as PMRoom;
+    pm._patch({ id: PM_ID, type: RoomType.PM, e2ee_enabled: false });
+    expect(pm.isEncrypted()).toBe(false);
+    expect(pm.isSendable()).toBe(true);
+    await pm.send('hello there');
+    expect(api.last().path).toBe(`/rooms/${PM_ID}/messages`);
+    expect(api.last().body).toEqual({ plaintext: 'hello there' });
+    await client.users.cache.get(OWNER_ID)!.send('again');
+    expect(api.last().path).toBe(`/rooms/${PM_ID}/messages`);
+  });
+
+  it('refuses encrypted rooms, encrypted PMs, empty and oversized messages without a request', async () => {
     const { api, client } = setup();
     const encrypted = client.rooms.cache.get(ENCRYPTED_ID) as TextRoom;
     await expect(encrypted.send('hi')).rejects.toMatchObject({ code: ErrorCodes.RoomEncrypted });
@@ -214,6 +229,21 @@ describe('space managers', () => {
     expect(space.bans.cache.has('700')).toBe(false);
   });
 
+  it('times members out and bans for a while', async () => {
+    const { api, space } = setup();
+    api.on('PUT /spaces/:id/members/:id/timeout', { user_id: OWNER_ID, until: '2027-01-01T00:00:00Z', reason: 'spam', created_at: now });
+    api.on('DELETE /spaces/:id/members/:id/timeout', undefined);
+    api.on('POST /spaces/:id/bans/:id', undefined);
+    api.on('GET /spaces/:id/bans', [{ user_id: '700', reason: '', banned_by: OWNER_ID, created_at: now, expires_at: '2027-01-01T00:00:00Z' }]);
+    expect(await space.members.timeout(OWNER_ID, 90_500, 'spam')).toEqual(new Date('2027-01-01T00:00:00Z'));
+    expect(api.last()).toMatchObject({ method: 'PUT', path: `/spaces/${SPACE_ID}/members/${OWNER_ID}/timeout`, body: { duration: 91, reason: 'spam' } });
+    await space.members.cache.get(OWNER_ID)!.timeout(null);
+    expect(api.last()).toMatchObject({ method: 'DELETE', path: `/spaces/${SPACE_ID}/members/${OWNER_ID}/timeout` });
+    await space.members.ban('700', { duration: 60_000 });
+    expect(api.last()).toMatchObject({ method: 'POST', body: { duration: 60 } });
+    expect((await space.bans.fetch('700')).expiresAt).toEqual(new Date('2027-01-01T00:00:00Z'));
+  });
+
   it('creates and edits roles, writing permissions as strings', async () => {
     const { api, space } = setup();
     api.on('POST /spaces/:id/roles', (call: { body: { name: string; permissions: string; color: number } }) => role('3000000000000000010', 1, Number(call.body.permissions), { name: call.body.name, color: call.body.color }));
@@ -304,6 +334,36 @@ describe('space managers', () => {
     expect(space.name).toBe('Renamed');
     expect(space.inactiveRoom?.id).toBe(VOICE_ID);
     expect(space.systemRoom).toBeNull();
+    await space.edit({ federationPolicy: SpaceFederationPolicy.Listed, federationInstances: ['b.example'] });
+    expect(api.last().body).toEqual({ federation_policy: 2, federation_instances: ['b.example'] });
+    expect([space.federationPolicy, space.federationInstances]).toEqual([SpaceFederationPolicy.Listed, ['b.example']]);
+  });
+
+  it('deletes messages once they are old', async () => {
+    const { api, space } = setup();
+    api.on('PATCH /spaces/:id', (call: { body: unknown }) => ({ ...(call.body as object), id: SPACE_ID }));
+    expect(space.retentionDays).toBe(0);
+    await space.edit({ retentionDays: 90 });
+    expect([api.last().body, space.retentionDays]).toEqual([{ retention_days: 90 }, 90]);
+    const room = space.rooms.cache.get(TEXT_ID) as TextRoom;
+    expect(room.retentionDays).toBe(0);
+    room._patch({ id: TEXT_ID, retention_days: -1 });
+    expect(room.retentionDays).toBe(-1);
+    room._patch({ id: TEXT_ID, name: 'x' });
+    expect(room.retentionDays).toBe(-1);
+    room._patch({ id: TEXT_ID, type: room.type });
+    expect(room.retentionDays).toBe(0);
+  });
+
+  it('reads what a message said before', async () => {
+    const { api, space } = setup();
+    api.on('PATCH /spaces/:id', (call: { body: unknown }) => ({ ...(call.body as object), id: SPACE_ID }));
+    api.on('GET /rooms/:id/messages/:id/edits', { items: [{ content: 'first', written_at: '2026-12-28T20:00:00Z' }], kept_days: 30 });
+    expect(space.editHistory).toBe(false);
+    await space.edit({ editHistory: true });
+    expect([api.last().body, space.editHistory]).toEqual([{ edit_history: true }, true]);
+    const room = space.rooms.cache.get(TEXT_ID) as TextRoom;
+    expect(await room.messages.fetchEdits('1000')).toEqual([{ content: 'first', writtenAt: new Date('2026-12-28T20:00:00Z') }]);
   });
 });
 
@@ -404,7 +464,7 @@ describe('client', () => {
 
   it('has client.application = { id } with the bot id (Strafe uses one id for both)', () => {
     const { client } = setup();
-    expect(client.application).toEqual({ id: BOT_ID });
+    expect(client.application).toMatchObject({ id: BOT_ID });
     expect(client.application).toBe(client.application);
     expect(Object.isFrozen(client.application)).toBe(true);
     expect(JSON.stringify(client)).not.toContain('application');

@@ -18,6 +18,8 @@ export class SpaceBan extends Base {
   declare public executorId: Snowflake | null;
   /** When (Unix ms). */
   declare public createdTimestamp: number | null;
+  /** When it lifts itself (Unix ms); `null` for a ban that stays. */
+  declare public expiresTimestamp: number | null;
 
   /**
    * @param client - The client.
@@ -31,6 +33,7 @@ export class SpaceBan extends Base {
     this.reason = null;
     this.executorId = null;
     this.createdTimestamp = null;
+    this.expiresTimestamp = null;
     this._patch(data);
   }
 
@@ -40,6 +43,8 @@ export class SpaceBan extends Base {
     if (data.banned_by !== undefined) this.executorId = data.banned_by;
     if (data.banned_by_user) this.client.users._add(data.banned_by_user);
     if (data.created_at !== undefined) this.createdTimestamp = parseTimestamp(data.created_at);
+    // Absent on a ban that stays, also after a temporary one was replaced.
+    if (data.created_at !== undefined || data.expires_at !== undefined) this.expiresTimestamp = parseTimestamp(data.expires_at);
   }
 
   /** The banned user's id. */
@@ -55,6 +60,11 @@ export class SpaceBan extends Base {
   /** When. */
   public get createdAt(): Date | null {
     return this.createdTimestamp === null ? null : new Date(this.createdTimestamp);
+  }
+
+  /** When it lifts itself; `null` for a ban that stays. */
+  public get expiresAt(): Date | null {
+    return this.expiresTimestamp === null ? null : new Date(this.expiresTimestamp);
   }
 
   /** Whether only the user is known. */

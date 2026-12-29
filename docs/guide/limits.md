@@ -5,19 +5,33 @@ would refuse, the library refuses first with a typed error.
 
 ## Encryption and what a bot can see
 
-- 1:1 PMs are always end-to-end encrypted.
+- 1:1 PMs between people are always end-to-end encrypted. A PM with a bot is plaintext.
 - Group PMs are encrypted by default. The creator can turn it off.
 - Space rooms are plain by default and can opt in.
 
-A bot has no encryption keys, so it cannot read or write in an encrypted room. Messages there still
-arrive, with `message.encrypted === true` and `content === null`. `room.send()`, `message.reply()` and
-`message.edit()` reject with `RoomEncrypted` before any request. Check `room.isEncrypted()` or `room.isSendable()` first.
+A bot has no encryption keys, so it reads nothing people write in an encrypted room. Messages there
+still arrive, with `message.encrypted === true` and `content === null`. `room.send()` and `message.reply()`
+reject with `RoomEncrypted` before any request. Check `room.isEncrypted()` or `room.isSendable()` first.
+
+People can use the bot there all the same: slash commands, commands on a person, buttons, menus and
+forms work, and `interaction.reply()`, `followUp()` and `editReply()` answer them. A few things differ:
+
+- Commands on a message are not offered, because they would hand the bot the message.
+- Answers are not encrypted, and people see that beside them. They cannot have files.
+- `message.edit()` works on the bot's own answers.
+- What another bot answered arrives without its text (`content === ''`).
 
 ### Bots and PMs
 
-A bot cannot send a PM. `user.send()` and `member.send()` always reject with `PMsEncrypted`.
-`user.createPM()` returns the PM room, but the bot cannot post in it. Reply in a space room instead.
-A group PM with encryption turned off works like any plain room.
+A bot can PM people, as with discord.js: `user.send()` and `member.send()` open the PM and post in it,
+and `user.createPM()` returns the room. A PM with a bot is plaintext, so the person's client marks it
+not end-to-end encrypted. The instance lets a bot start a PM only with someone it shares a space with,
+who has not turned off "Allow PMs from bots", and never with another bot; otherwise `createPM()`
+rejects with a 403 whose message says why. Someone from another instance is asked for there: a 502
+means that instance could not be reached, or is too old to take PMs with bots from other instances.
+Anyone may open a PM with a bot, and the bot can always answer there. A PM with the bot opened before the instance supported bot PMs is
+still encrypted until either side opens it again (`createPM({ force: true })`); until then sending
+rejects with `PMsEncrypted`. Bots are never in group PMs.
 
 ## Things that do not exist
 
@@ -25,7 +39,7 @@ A group PM with encryption turned off works like any plain room.
 | --- | --- |
 | Gateway intents, `partials` | Not needed. A bot gets every event about what it can see; uncached objects arrive as [partial objects](./events.md#partial-objects). Passing either emits a warning. |
 | Sharding, `ShardingManager`, `shards` | Not needed. One connection carries everything. |
-| Slash commands, context menus, buttons, select menus, modals | Use message commands (`!help`) and reactions. |
+| Per-space commands | Commands are the same in every space; each space decides who uses them. |
 | Outgoing webhooks, followed announcements | Only incoming webhooks exist ([Webhooks](./messages.md#webhooks)). A webhook token is never returned by a list or a fetch, only by create and `resetToken()`. |
 | `allowedMentions` (outside webhook sends) | Every mention notifies. Use `escapeMentions()` on text you did not write. Passing the option emits a warning. |
 | Session resume | Every reconnect is a fresh `READY` ([Reconnects](./events.md#reconnects)). |
@@ -35,9 +49,9 @@ A group PM with encryption turned off works like any plain room.
 | Audit log reasons | Only bans record a reason. Other `reason` arguments are ignored. |
 | Message links | `message.url` is the room's URL. |
 | `space.memberCount` | Use `space.members.cache.size` after `space.members.fetch()`, or `invite.memberCount`. |
-| `client.application.fetch()`, owner, commands | `client.application` is only `{ id }`, the bot's user id. |
+| `client.application.fetch()`, owner | `client.application` is `{ id, commands }`; the id is the bot's user id. |
 | Crossposting, stickers, polls, scheduled events, stage rooms, forum rooms | Not on Strafe. |
-| Voice in PM calls, in spaces hosted on another instance, video, receiving audio | A bot joins voice rooms of spaces on its own instance and plays audio ([Voice and music bots](./voice.md)). |
+| Voice in PM calls, video, receiving audio | A bot joins voice rooms of spaces and plays audio ([Voice and music bots](./voice.md)). |
 
 ## Things that work differently
 
@@ -45,7 +59,7 @@ A group PM with encryption turned off works like any plain room.
   `space.members.fetch()` when you need it.
 - Only the author can edit, and only text and embeds: files cannot be added or removed. Text cannot be
   cleared.
-- Embeds are bot-only, need Embed Links, and cannot go into encrypted rooms. Their limits count
+- Embeds are bot-only, need Embed Links, and in encrypted rooms only go with an answer to a command or button. Their limits count
   code points, not UTF-16 units.
 - Messages: at most 4000 code points, 10 files, 10 embeds and 20 different reaction emoji. Rooms:
   at most 50 pins.

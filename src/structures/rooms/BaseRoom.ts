@@ -91,10 +91,11 @@ export abstract class BaseRoom extends Base {
   /**
    * Whether the room is end-to-end encrypted. Bots cannot read or post in encrypted rooms: their
    * messages arrive with `content === null`, and sending is refused locally with
-   * {@link ErrorCodes.RoomEncrypted}. 1:1 PMs are always encrypted.
+   * {@link ErrorCodes.RoomEncrypted}. A 1:1 PM is encrypted unless the server says otherwise:
+   * a PM with a bot is plaintext (`e2ee_enabled: false`), a PM between people never is.
    */
   public isEncrypted(): boolean {
-    if (this.type === RoomType.PM) return true;
+    if (this.type === RoomType.PM) return this.e2eeEnabled !== false;
     return this.e2eeEnabled ?? this.type === RoomType.GroupPM;
   }
 

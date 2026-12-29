@@ -28,7 +28,7 @@ export enum ErrorCodes {
 
   /** The room is end-to-end encrypted; a bot can neither read nor post there. Refused before any request. */
   RoomEncrypted = 'RoomEncrypted',
-  /** 1:1 PMs are always end-to-end encrypted, so a bot cannot send one. */
+  /** The PM is end-to-end encrypted (one opened before bot PMs, or an older instance). */
   PMsEncrypted = 'PMsEncrypted',
   /** The room cannot hold messages (a section, or a voice room without text). */
   RoomNotTextBased = 'RoomNotTextBased',
@@ -101,6 +101,15 @@ export enum ErrorCodes {
   /** A bridge send needs `externalUser` (`id` and `name`) and `externalMessageId`. */
   BridgeSendInvalid = 'BridgeSendInvalid',
 
+  /** The interaction was answered (or deferred) already: use `followUp()` or `editReply()`. */
+  InteractionAlreadyReplied = 'InteractionAlreadyReplied',
+  /** `createEndpoint()` was not given a bot's public key. */
+  InvalidPublicKey = 'InvalidPublicKey',
+  /** The interaction was not answered yet: use `reply()` or `deferReply()` first. */
+  InteractionNotReplied = 'InteractionNotReplied',
+  /** A command option is missing, or is of another type than asked for. */
+  CommandOptionInvalid = 'CommandOptionInvalid',
+
   /** The voice module needs an optional package that is not installed. */
   VoiceDependencyMissing = 'VoiceDependencyMissing',
   /** The voice connection was destroyed (left, disconnected, or the client was destroyed). */
@@ -127,9 +136,9 @@ export const ErrorMessages: Record<ErrorCodes, MessageFormatter> = {
   [ErrorCodes.UnsupportedRuntime]: (missing: string) =>
     `This runtime has no global ${missing}. Use Node.js >= 22.12, Bun or Deno 2.5+, or inject one through the options.`,
   [ErrorCodes.RoomEncrypted]:
-    'This room is end-to-end encrypted. Bots have no encryption keys, so they cannot read or post here; the server would refuse it too.',
+    'This room is end-to-end encrypted. Bots have no encryption keys, so here they can only answer commands, buttons and forms (interaction.reply()); the server would refuse anything else too.',
   [ErrorCodes.PMsEncrypted]:
-    'Private messages between two people are always end-to-end encrypted on Strafe, so a bot cannot send one. Reply in a space room instead.',
+    'This PM is end-to-end encrypted, so a bot cannot post in it. PMs with bots are plaintext: open it again with createPM({ force: true }) to have the instance switch an older one, or update the instance if it is older than bot PMs.',
   [ErrorCodes.RoomNotTextBased]: 'This room cannot hold messages.',
   [ErrorCodes.EmbedInvalid]: (path: string, reason: string) => `${path}: ${reason}`,
   [ErrorCodes.MessageTooLarge]: (detail: string) => `The message is too large: ${detail}.`,
@@ -169,6 +178,10 @@ export const ErrorMessages: Record<ErrorCodes, MessageFormatter> = {
   [ErrorCodes.WebhookTokenMissing]:
     'This webhook has no token here: only create and token resets return it. Keep the token (or URL) you got then, reset it, or execute it as the bot that made it.',
   [ErrorCodes.BridgeSendInvalid]: (detail: string) => `Invalid bridge send: ${detail}.`,
+  [ErrorCodes.InvalidPublicKey]: 'The public key is 64 hexadecimal characters. Copy it from Settings, Developers.',
+  [ErrorCodes.InteractionAlreadyReplied]: 'This interaction was answered or deferred already. Use followUp() for another message, or editReply() to change the first.',
+  [ErrorCodes.InteractionNotReplied]: 'This interaction was not answered yet. Use reply() or deferReply() first.',
+  [ErrorCodes.CommandOptionInvalid]: (name: string, detail: string) => `Option "${name}" ${detail}.`,
   [ErrorCodes.VoiceDependencyMissing]: (pkg: string) =>
     `Voice needs ${pkg}. Install it beside strafe.js: npm install @livekit/rtc-node @matrix-org/matrix-sdk-crypto-wasm`,
   [ErrorCodes.VoiceConnectionDestroyed]: 'The voice connection was destroyed. Join the room again for a new one.',

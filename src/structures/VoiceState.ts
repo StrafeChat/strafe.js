@@ -1,6 +1,6 @@
 import type { Client } from '../client/Client.js';
 import { Routes } from '../rest/Routes.js';
-import type { RESTPatchAPISpaceMemberVoiceJSONBody } from '../types/api/rest.js';
+import type { RESTPatchAPIRoomStageJSONBody, RESTPatchAPISpaceMemberVoiceJSONBody } from '../types/api/rest.js';
 import type { APIVoiceState, VoiceStateChange } from '../types/api/voice.js';
 import type { Snowflake } from '../util/Snowflake.js';
 import { parseTimestamp } from '../util/Util.js';
@@ -42,8 +42,14 @@ export class VoiceState extends Base {
   declare public selfVideo: boolean | null;
   /** Sharing their screen. */
   declare public streaming: boolean | null;
-  /** Suppressed. */
+  /** Cannot send audio: no Speak permission, or in a stage's audience. */
   declare public suppress: boolean | null;
+  /** On stage, in a stage room. `false` for its audience and in every other voice room. */
+  declare public speaker: boolean;
+  /** When they raised a hand to speak (Unix ms), or `null`. */
+  declare public handRaisedTimestamp: number | null;
+  /** Invited on stage by a moderator, and has not answered. */
+  declare public invitedToSpeak: boolean;
   /** Priority speaker. */
   declare public prioritySpeaker: boolean | null;
   /** Whether the media connection is up. */
@@ -69,6 +75,9 @@ export class VoiceState extends Base {
     this.selfVideo = null;
     this.streaming = null;
     this.suppress = null;
+    this.speaker = false;
+    this.handRaisedTimestamp = null;
+    this.invitedToSpeak = false;
     this.prioritySpeaker = null;
     this.connected = false;
     this.joinedTimestamp = null;
@@ -83,6 +92,7 @@ export class VoiceState extends Base {
     if (data.left === true) {
       this.roomId = null;
       this.connected = false;
+      this.patchStage({});
       return;
     }
     if (data.room_id !== undefined) this.roomId = data.room_id;
@@ -94,10 +104,18 @@ export class VoiceState extends Base {
     if (data.self_video !== undefined) this.selfVideo = data.self_video;
     if (data.self_stream !== undefined) this.streaming = data.self_stream;
     if (data.suppress !== undefined) this.suppress = data.suppress;
+    if (data.room_id !== undefined) this.patchStage(data);
     if (data.priority_speaker !== undefined) this.prioritySpeaker = data.priority_speaker;
     if (data.connected !== undefined) this.connected = data.connected;
     if (data.joined_at !== undefined) this.joinedTimestamp = parseTimestamp(data.joined_at);
     if (data.user) this.client.users._add(data.user);
+  }
+
+  /** A state leaves these out when they are not so: a whole state (one with a room) sets all three. */
+  private patchStage(data: Partial<APIVoiceState>): void {
+    this.speaker = data.speaker === true;
+    this.handRaisedTimestamp = data.hand_raised_at === undefined ? null : parseTimestamp(data.hand_raised_at);
+    this.invitedToSpeak = data.invited_to_speak === true;
   }
 
   /** Muted either way. */
@@ -129,6 +147,27 @@ export class VoiceState extends Base {
     if (!this.space) throw new TypeError('Voice moderation only exists in spaces');
     await this.client.rest.patch(Routes.spaceMemberVoice(this.space.id, this.id), { body });
     return this;
+  }
+
+  private async stage(body: RESTPatchAPIRoomStageJSONBody): Promise<this> {
+    if (this.roomId === null) throw new TypeError('They are not in a voice room');
+    await this.client.rest.patch(Routes.roomStage(this.roomId, this.id), { body });
+    return this;
+  }
+
+  /**
+   * In a stage: brings them up to speak, or moves them to the audience (Mute Members, or yourself).
+   * Someone who did not raise a hand is invited and decides for themselves; bots go straight up.
+   *
+   * @param speaker - On stage, or in the audience.
+   */
+  public setSpeaker(speaker = true): Promise<this> {
+    return this.stage({ speaker });
+  }
+
+  /** In a stage: takes their raised hand down (Mute Members, or yourself). */
+  public lowerHand(): Promise<this> {
+    return this.stage({ hand_raised: false });
   }
 
   /**

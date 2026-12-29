@@ -1,8 +1,11 @@
+import type { MessageVersion } from '../managers/MessageManager.js';
 import type { Client } from '../client/Client.js';
 import { ReactionManager } from '../managers/ReactionManager.js';
 import type { ThreadCreateOptions } from '../managers/ThreadManager.js';
 import { Routes } from '../rest/Routes.js';
 import type { APIMessage, MessageSystemPayloads, MessageSystemType } from '../types/api/message.js';
+import type { ApplicationCommandType } from '../types/api/command.js';
+import type { APIActionRow } from '../types/api/component.js';
 import type { APIMasquerade } from '../types/api/webhook.js';
 import { RoomType } from '../types/api/room.js';
 import { Collection } from '../util/Collection.js';
@@ -16,6 +19,9 @@ import { Base } from './Base.js';
 import { Embed } from './Embed.js';
 import type { EmojiIdentifierResolvable } from './Emoji.js';
 import { MessageMentions } from './MessageMentions.js';
+import type { AwaitMessageComponentOptions, MessageComponentCollectorOptions } from './InteractionCollector.js';
+import { InteractionCollector, awaitMessageComponent } from './InteractionCollector.js';
+import type { MessageComponentInteraction } from './Interaction.js';
 import type { MessageEditOptions, MessageReplyOptions } from './MessagePayload.js';
 import type { MessageReaction } from './MessageReaction.js';
 import type { AwaitReactionsOptions, ReactionCollectorOptions } from './ReactionCollector.js';
@@ -83,6 +89,18 @@ export interface MessageMasquerade {
   lookalike: { id: Snowflake; username: string } | null;
 }
 
+/** The command a message answers. */
+export interface MessageInteraction {
+  /** The interaction id, as the bot that answered knows it. */
+  id: Snowflake;
+  /** What kind of command. */
+  type: ApplicationCommandType;
+  /** The command, with its subcommand (`notes add`). */
+  commandName: string;
+  /** Who used it. */
+  user: User;
+}
+
 /**
  * A message. In an end-to-end encrypted room `content` is `null` and {@link Message.encrypted} is
  * true: a bot has no keys, by design.
@@ -102,6 +120,8 @@ export class Message<InSpace extends boolean = boolean> extends Base {
   declare public encrypted: boolean;
   /** Embeds. */
   declare public embeds: Embed[];
+  /** Rows of buttons and menus, in wire form; `ButtonBuilder.from()` and `StringSelectMenuBuilder.from()` take what is in them. */
+  declare public components: APIActionRow[];
   /** Files. */
   declare public attachments: Collection<Snowflake, Attachment>;
   /** Mentions. */
@@ -131,6 +151,10 @@ export class Message<InSpace extends boolean = boolean> extends Base {
   declare public webhookId: Snowflake | null;
   /** The name and picture a webhook or bridge posted it under, with its real sender; `null` for ordinary messages. */
   declare public masquerade: MessageMasquerade | null;
+  /** The command it answers and who used it, or `null`. */
+  declare public interaction: MessageInteraction | null;
+  /** Whether only the person who used the command sees it ({@link CommandInteraction.reply}); such a message is kept nowhere. */
+  declare public ephemeral: boolean;
   /** @internal */
   declare public _partial: boolean;
   /** @internal */
@@ -150,6 +174,7 @@ export class Message<InSpace extends boolean = boolean> extends Base {
     this.content = null;
     this.encrypted = false;
     this.embeds = [];
+    this.components = [];
     this.attachments = new Collection();
     this.mentions = new MessageMentions(this, {});
     this.reference = null;
@@ -162,6 +187,8 @@ export class Message<InSpace extends boolean = boolean> extends Base {
     this.editedTimestamp = null;
     this.webhookId = null;
     this.masquerade = null;
+    this.interaction = null;
+    this.ephemeral = (data as { ephemeral?: boolean }).ephemeral === true;
     this._partial = data.sender_id === undefined;
     Object.defineProperty(this, '_webhookAuthor', { value: null, enumerable: false, writable: true });
     this._patch(data);
@@ -171,6 +198,10 @@ export class Message<InSpace extends boolean = boolean> extends Base {
   public _patch(data: Partial<APIMessage>): void {
     if (data.webhook_id !== undefined && data.webhook_id !== '') this.webhookId = data.webhook_id;
     if (data.masquerade !== undefined) this.masquerade = this.resolveMasquerade(data.masquerade);
+    if (data.interaction !== undefined) {
+      const { id, type, name, user_id, user } = data.interaction;
+      this.interaction = { id, type, commandName: name, user: this.client.users._add(user ?? { id: user_id }) };
+    }
     if (data.sender_id !== undefined && this.webhookId !== null) {
       // A webhook's or bridged user's `author` is not an account: one webhook posts under many
       // names. It is kept on the message and never put in the user cache.
@@ -193,6 +224,7 @@ export class Message<InSpace extends boolean = boolean> extends Base {
       // A reduced system notice: no text at all.
       this.content = '';
     }
+    if (data.components !== undefined) this.components = data.components;
     if (data.embeds !== undefined) {
       const api = this.client.rest.api;
       this.embeds = data.embeds.map((embed) => {
@@ -421,7 +453,7 @@ export class Message<InSpace extends boolean = boolean> extends Base {
   }
 
   /**
-   * Edits the message (only your own; only text and embeds).
+   * Edits the message (only your own; only text, embeds and components).
    *
    * @param options - Text or {@link MessageEditOptions}.
    */
@@ -443,6 +475,31 @@ export class Message<InSpace extends boolean = boolean> extends Base {
    */
   public react(emoji: EmojiIdentifierResolvable): Promise<MessageReaction> {
     return (this.room).messages.react(this.id, emoji);
+  }
+
+  /**
+   * Collects what is pressed on this message, like discord.js's `createMessageComponentCollector()`.
+   *
+   * @param options - Filter, `componentType`, `max`, `time`...
+   */
+  public createMessageComponentCollector(options: MessageComponentCollectorOptions = {}): InteractionCollector {
+    return new InteractionCollector(this, options);
+  }
+
+  /**
+   * Waits for the first press on this message, like discord.js's `awaitMessageComponent()`. Rejects
+   * when the time is over or the message is deleted.
+   *
+   * @param options - Filter, `componentType`, `time`...
+   * @example
+   * ```ts
+   * const question = await interaction.reply({ content: 'Sure?', components: [row] });
+   * const press = await question.awaitMessageComponent({ filter: (p) => p.user.id === interaction.user.id, time: 30_000 });
+   * await press.update({ content: press.customId === 'yes' ? 'Done.' : 'Left as it was.', components: [] });
+   * ```
+   */
+  public awaitMessageComponent(options: AwaitMessageComponentOptions = {}): Promise<MessageComponentInteraction> {
+    return awaitMessageComponent(this, options);
   }
 
   /**
@@ -495,6 +552,11 @@ export class Message<InSpace extends boolean = boolean> extends Base {
     return (this.room).messages.fetch({ message: this.id, force }) as Promise<Message<InSpace>>;
   }
 
+  /** What the message said before each edit, newest first (see {@link MessageManager.fetchEdits}). */
+  public fetchEdits(): Promise<MessageVersion[]> {
+    return (this.room).messages.fetchEdits(this.id);
+  }
+
   /** Fetches the message this one replies to. */
   public fetchReference(): Promise<Message<InSpace>> {
     if (!this.reference) return Promise.reject(new TypeError('This message is not a reply'));
@@ -542,6 +604,7 @@ export class Message<InSpace extends boolean = boolean> extends Base {
       roomId: this.roomId,
       spaceId: this.spaceId,
       embeds: this.embeds.map((embed) => embed.toJSON()),
+      components: this.components,
       attachments: [...this.attachments.values()].map((a) => a.toJSON()),
       reactions: this.reactions.toJSON(),
       masquerade: this.masquerade === null ? null : { ...this.masquerade, via: this.masquerade.via?.id ?? null },

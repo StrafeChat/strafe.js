@@ -6,6 +6,129 @@ documentation describes; members starting with `_` or marked `@internal` are not
 
 ## Unreleased
 
+### Message retention
+
+- `space.retentionDays` and `room.retentionDays`, also in `space.edit()` and `room.edit()`: messages are
+  deleted once they are that many days old. On a room `0` follows the space and `-1` keeps everything.
+- `messageDelete` has a second argument: `{ expired }` is true when that is what deleted the message, and
+  not a person.
+
+### Edit history
+
+- `message.fetchEdits()` and `room.messages.fetchEdits()`: what a message said before each edit, in a
+  space that keeps it. `space.editHistory` says whether it does, also in `space.edit()`. Elsewhere it
+  is refused with the error code `NoEditHistory` (`no_edit_history`).
+
+### Age-restricted rooms and spaces
+
+- `room.ageRestricted` and `space.ageRestricted`, also in `space.rooms.create()`, `room.edit()` and
+  `space.edit()`. Nobody under 18 sees such a room or joins such a space. A bot
+  does. They exist only on instances whose operator allows them. Following an
+  age-restricted announcement room, or publishing from it, is refused with the error code
+  `AgeRestricted` (`age_restricted`).
+
+### Spoiler rooms
+
+- `room.spoiler`, also in `space.rooms.create()` and `room.edit()`. People are asked before one opens
+  and are not shown what is said there until then. A bot is not: leave its messages out of what you
+  repeat elsewhere.
+
+### Which instances a space lets in
+
+- `space.federationPolicy` (`SpaceFederationPolicy`) and `space.federationInstances`, also in
+  `space.edit()`. A bot of an instance the space keeps out cannot be added to it.
+
+### Accounts an instance has blocked
+
+- Error code `RecipientSuspended` (`recipient_suspended`): a PM with someone the bot's instance has
+  blocked.
+- Audit log actions `bot_blocked` and `member_blocked`.
+
+### Automod rules on words and links
+
+- `automod_blocked` errors can carry `rule: 'words' | 'links'`, `notice` and `until`.
+- Audit log actions `automod_rule_create`, `automod_rule_update`, `automod_rule_delete`,
+  `automod_warn`, `automod_block` and `automod_timeout`.
+
+### Timeouts and temporary bans
+
+Both need an instance that supports them.
+
+- `member.timeout(ms, reason)` and `space.members.timeout()`: for a while the member can only read.
+  `null` ends it early.
+- `duration` (in milliseconds) when banning, and `SpaceBan.expiresAt`.
+- `PermissionFlagsBits.TimeoutMembers` (`1n << 34n`).
+
+### Stages
+
+Stages need an instance that supports them.
+
+- `VoiceRoom.stage`, and `stage` when creating a voice room: everyone arrives in the audience and
+  moderators bring people up to speak.
+- `VoiceState.speaker`, `handRaisedTimestamp` and `invitedToSpeak`; `setSpeaker()` and `lowerHand()`.
+- `VoiceConnection.canSpeak` and its `speaking` event. Joining a room where the bot may not speak (a
+  stage's audience, or no Speak permission) no longer fails: the bot starts sending audio when it may.
+
+## 2.1.1-beta.3 (2026-12-26)
+
+Commands need an instance that supports them.
+
+### Commands
+
+- `SlashCommandBuilder` and `ContextMenuCommandBuilder`, with typed options, choices, autocomplete,
+  subcommands and default permissions; `client.application.commands` (`set()`, `create()`, `fetch()`,
+  `delete()`).
+- `Events.InteractionCreate` with `ChatInputCommandInteraction`, `UserContextMenuCommandInteraction`,
+  `MessageContextMenuCommandInteraction` (`reply()`, `deferReply()`, `editReply()`, `deleteReply()`,
+  `followUp()`) and `AutocompleteInteraction` (`respond()`). `ephemeral: true` answers only the person
+  who asked.
+- `message.interaction`: the command a message answers.
+- `PermissionFlagsBits.ManageEvents` (`1n << 33n`).
+- `client.application` has `commands` beside `id`.
+- The commands example and guide.
+- Commands, buttons and forms work in end-to-end encrypted rooms on instances that allow it, and
+  `message.edit()` changes the bot's own answers there. The bot still reads no messages.
+
+### Buttons, menus and forms
+
+- `components` on `send()`, `reply()`, `edit()` and every answer to an interaction, and
+  `message.components`; `ActionRowBuilder`, `ButtonBuilder`, `StringSelectMenuBuilder`,
+  `UserSelectMenuBuilder`, `RoleSelectMenuBuilder`, `MentionableSelectMenuBuilder` and
+  `RoomSelectMenuBuilder`.
+- `ButtonInteraction` and `SelectMenuInteraction` (`update()`, `deferUpdate()`), and
+  `ModalSubmitInteraction` with `fields`; `interaction.showModal()` with `ModalBuilder` and
+  `TextInputBuilder`.
+- `message.createMessageComponentCollector()`, `message.awaitMessageComponent()` and
+  `interaction.awaitModalSubmit()`.
+- The buttons example.
+
+### Bots without a gateway connection
+
+- `createEndpoint(client, { publicKey })` answers the signed HTTP requests an instance sends to a bot's
+  endpoint and emits the same events as the gateway; `toNodeListener()` serves it with `node:http`, and
+  `verifyEndpointRequest()` is the signature check alone.
+- `client.login(token, { gateway: false })` checks the token and connects to nothing.
+- A guide page and the HTTP endpoint example.
+
+### Bridges
+
+- `Bridge.fetchBacklogPage()` returns messages and a continuation cursor. `Bridge.backlog()` follows
+  that cursor even when every message on a page was filtered out.
+
+## 2.1.1-beta.2 (2026-12-23)
+
+### Voice
+
+- Voice rooms of spaces hosted on another instance, when the bot's own instance runs equinox from
+  2026-12-23 or later: keys name the room and the people as every instance does, and a key that
+  reached none of someone's devices is sent again for a while.
+
+## 2.1.1-beta.1
+
+- Refresh development dependency resolutions and validate the candidate package.
+
+## Unreleased
+
 Voice needs an instance running equinox from 2026-12-09 or later: older servers refuse a bot's
 voice join and do not let people's clients exchange keys with a bot.
 
@@ -15,7 +138,7 @@ voice join and do not let people's clients exchange keys with a bot.
   `VoiceConnection` (`destroy()`, `setSelfState()`, `stateChange`/`keyRotated`/`warn`/`error`
   events), `AudioPlayer` (`play()`, `pause()`, `resume()`, `stop()`, `idle`/`playing`/`error`
   events) and `createAudioResource()` (ffmpeg-decoded files and streams, or raw 48 kHz PCM, with
-  live volume). Bots join space voice rooms on their own instance and play audio, end-to-end
+  live volume). Bots join space voice rooms and play audio, end-to-end
   encrypted like every call: the connection has its own Olm device, sends its per-sender media key
   to everyone in the room, installs theirs, and rotates its key whenever someone joins or leaves.
 - Optional peer dependencies `@livekit/rtc-node` and `@matrix-org/matrix-sdk-crypto-wasm`, needed

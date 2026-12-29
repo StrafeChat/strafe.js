@@ -22,6 +22,7 @@ await message.reply('Got it.');
 | --- | --- |
 | `content` | Up to 4000 Unicode code points. Mentions notify. |
 | `embeds` | Up to 10. Bots only, with Embed Links. |
+| `components` | Up to 5 rows of [buttons or menus](./components.md), beside one of the others. Bots only. |
 | `files` | Up to 10. Needs Attach Files. |
 | `reply` | `{ messageReference }`: a message in the same room, or its id. |
 
@@ -29,8 +30,8 @@ A message needs content, embeds or files. The library validates before sending a
 
 | Error code | Why |
 | --- | --- |
-| `RoomEncrypted` | The room is end-to-end encrypted. |
-| `PMsEncrypted` | The room is a 1:1 PM, which is always encrypted. `user.send()` always throws this. |
+| `RoomEncrypted` | The room is end-to-end encrypted: a bot only answers commands, buttons and forms there. |
+| `PMsEncrypted` | The 1:1 PM is still end-to-end encrypted (one opened before the instance supported bot PMs). Open it again with `createPM({ force: true })`. |
 | `RoomNotTextBased` | The room is a section. |
 | `MessageEmpty` | No content, embeds or files. |
 | `MessageTooLarge` | Over 4000 characters, 10 embeds or 10 files. |
@@ -79,8 +80,8 @@ await sent.edit({ embeds: [embed] }); // keeps the text
 await sent.delete();
 ```
 
-Only the author can edit, and only text and embeds. An empty `content` keeps the old text;
-`embeds: []` removes embeds. Check `message.editable` and `message.deletable`.
+Only the author can edit, and only text, embeds and components. An empty `content` keeps the old
+text; `embeds: []` removes embeds, `components: []` buttons and menus. Check `message.editable` and `message.deletable`.
 
 The bot can delete its own messages anywhere. With Manage Messages it can delete others' messages in
 space text rooms and threads, but never in PMs or voice-room chats.
@@ -178,6 +179,8 @@ rooms return `searchable: false`.
 | `author`, `member` | The sender, and their member when cached (`null` in PMs). |
 | `room`, `space` | `space` is `null` in PMs; `message.inSpace()` narrows it. |
 | `embeds`, `attachments` | `Embed`s and `Attachment`s (`url`, `name`, `contentType`, `size`). |
+| `components` | Rows of [buttons or select menus](./components.md) on the message. |
+| `interaction`, `ephemeral` | The [command](./commands.md) this message answers, and whether only one person sees it. |
 | `mentions` | `users`, `roles`, `rooms`, `everyone`, `repliedUser`, `has()`. |
 | `reference` | The replied-to message; `fetchReference()` fetches it. |
 | `system`, `systemData` | System notices and their parsed data. |
@@ -188,7 +191,7 @@ rooms return `searchable: false`.
 
 ## Embeds
 
-Only bots can send embeds. They need Embed Links and cannot go into encrypted rooms.
+Only bots can send embeds. They need Embed Links, and in encrypted rooms only go with an answer to an interaction.
 
 ```ts
 import { EmbedBuilder } from '@strafechat/strafe.js';
