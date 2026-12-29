@@ -121,6 +121,8 @@ export interface APISpace {
   federation_instances?: string[];
   /** Whether nobody under 18 can join or see its rooms (absent from an older instance). */
   age_restricted?: boolean;
+  /** Whether it keeps what messages said before an edit (absent from an older instance). */
+  edit_history?: boolean;
   /** When it was created. */
   created_at: ISO8601Timestamp;
   /** When it last changed. */

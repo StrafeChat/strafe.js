@@ -6,6 +6,12 @@ documentation describes; members starting with `_` or marked `@internal` are not
 
 ## Unreleased
 
+### Edit history
+
+- `message.fetchEdits()` and `room.messages.fetchEdits()`: what a message said before each edit, in a
+  space that keeps it. `space.editHistory` says whether it does, also in `space.edit()`. Elsewhere it
+  is refused with the error code `NoEditHistory` (`no_edit_history`).
+
 ### Age-restricted rooms and spaces
 
 - `room.ageRestricted` and `space.ageRestricted`, also in `space.rooms.create()`, `room.edit()` and

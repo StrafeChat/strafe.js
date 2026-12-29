@@ -168,6 +168,8 @@ export interface RESTPatchAPISpaceJSONBody {
   federation_instances?: string[];
   /** For people aged 18 and over only. */
   age_restricted?: boolean;
+  /** Keep what messages said before an edit. */
+  edit_history?: boolean;
 }
 
 /** `POST /spaces/:id/roles`. */

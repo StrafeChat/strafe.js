@@ -1,3 +1,4 @@
+import type { MessageVersion } from '../managers/MessageManager.js';
 import type { Client } from '../client/Client.js';
 import { ReactionManager } from '../managers/ReactionManager.js';
 import type { ThreadCreateOptions } from '../managers/ThreadManager.js';
@@ -549,6 +550,11 @@ export class Message<InSpace extends boolean = boolean> extends Base {
    */
   public fetch(force = true): Promise<Message<InSpace>> {
     return (this.room).messages.fetch({ message: this.id, force }) as Promise<Message<InSpace>>;
+  }
+
+  /** What the message said before each edit, newest first (see {@link MessageManager.fetchEdits}). */
+  public fetchEdits(): Promise<MessageVersion[]> {
+    return (this.room).messages.fetchEdits(this.id);
   }
 
   /** Fetches the message this one replies to. */

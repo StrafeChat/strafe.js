@@ -141,6 +141,7 @@ export const Routes = {
   roomMessageReaction: (roomId: Snowflake, messageId: Snowflake, emoji: string): RouteLike =>
     path`/rooms/${roomId}/messages/${messageId}/reactions/${emojiSegment(emoji)}`,
   /** `PUT`, `DELETE /rooms/:id/messages/:msgId/pin`. */
+  roomMessageEdits: (roomId: Snowflake, messageId: Snowflake): RouteLike => path`/rooms/${roomId}/messages/${messageId}/edits`,
   roomMessagePin: (roomId: Snowflake, messageId: Snowflake): RouteLike => path`/rooms/${roomId}/messages/${messageId}/pin`,
   /** `POST /rooms/:id/messages/:msgId/threads` (start a thread from a message). */
   roomMessageThreads: (roomId: Snowflake, messageId: Snowflake): RouteLike => path`/rooms/${roomId}/messages/${messageId}/threads`,

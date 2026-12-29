@@ -21,6 +21,8 @@ export const APIErrorCodes = {
   RecipientSuspended: 'recipient_suspended',
   /** An age-restricted announcement room is not followed, nor its messages published. */
   AgeRestricted: 'age_restricted',
+  /** The space does not keep what messages said before an edit, or the room is encrypted. */
+  NoEditHistory: 'no_edit_history',
   /** The member's space profile cannot be edited by you. */
   CannotEditMemberProfile: 'cannot_edit_member_profile',
   /** The voice room is full. */

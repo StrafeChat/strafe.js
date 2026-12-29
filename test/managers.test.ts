@@ -338,6 +338,17 @@ describe('space managers', () => {
     expect(api.last().body).toEqual({ federation_policy: 2, federation_instances: ['b.example'] });
     expect([space.federationPolicy, space.federationInstances]).toEqual([SpaceFederationPolicy.Listed, ['b.example']]);
   });
+
+  it('reads what a message said before', async () => {
+    const { api, space } = setup();
+    api.on('PATCH /spaces/:id', (call: { body: unknown }) => ({ ...(call.body as object), id: SPACE_ID }));
+    api.on('GET /rooms/:id/messages/:id/edits', { items: [{ content: 'first', written_at: '2026-12-28T20:00:00Z' }], kept_days: 30 });
+    expect(space.editHistory).toBe(false);
+    await space.edit({ editHistory: true });
+    expect([api.last().body, space.editHistory]).toEqual([{ edit_history: true }, true]);
+    const room = space.rooms.cache.get(TEXT_ID) as TextRoom;
+    expect(await room.messages.fetchEdits('1000')).toEqual([{ content: 'first', writtenAt: new Date('2026-12-28T20:00:00Z') }]);
+  });
 });
 
 describe('ids in paths', () => {

@@ -16,6 +16,14 @@ import type { Snowflake } from '../util/Snowflake.js';
 import { SnowflakeUtil } from '../util/Snowflake.js';
 import { CachedManager } from './BaseManager.js';
 
+/** What a message said before an edit. */
+export interface MessageVersion {
+  /** Its text then. */
+  content: string;
+  /** When that text was written. */
+  writtenAt: Date;
+}
+
 /** Options to fetch one message. */
 export interface FetchMessageOptions {
   /** The message. */
@@ -176,6 +184,18 @@ export class MessageManager<InSpace extends boolean = boolean> extends CachedMan
     const body = resolveMessageEdit(this.client, options);
     const data = await this.client.rest.patch<APIMessage>(Routes.roomMessage(this.room.id, id), { body });
     return this._add(data);
+  }
+
+  /**
+   * What a message said before each edit, newest first: your own message's, or anyone's with Manage
+   * Messages. Only in a space that keeps it ({@link Space.editHistory}), and for 30 days.
+   *
+   * @param message - The message or id.
+   */
+  public async fetchEdits(message: MessageResolvable): Promise<MessageVersion[]> {
+    const id = typeof message === 'string' ? message : message.id;
+    const data = await this.client.rest.get<{ items: { content: string; written_at: string }[] }>(Routes.roomMessageEdits(this.room.id, id));
+    return data.items.map((item) => ({ content: item.content, writtenAt: new Date(item.written_at) }));
   }
 
   /**
