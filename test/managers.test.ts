@@ -10,6 +10,7 @@ import type { PMRoom } from '../src/structures/rooms/PMRoom.js';
 import type { TextRoom } from '../src/structures/rooms/TextRoom.js';
 import type { VoiceRoom } from '../src/structures/rooms/VoiceRoom.js';
 import { RoomType } from '../src/types/api/room.js';
+import { SpaceFederationPolicy } from '../src/types/api/space.js';
 import { PermissionFlagsBits as P } from '../src/util/PermissionsBitField.js';
 import {
   BOT_ID,
@@ -333,6 +334,9 @@ describe('space managers', () => {
     expect(space.name).toBe('Renamed');
     expect(space.inactiveRoom?.id).toBe(VOICE_ID);
     expect(space.systemRoom).toBeNull();
+    await space.edit({ federationPolicy: SpaceFederationPolicy.Listed, federationInstances: ['b.example'] });
+    expect(api.last().body).toEqual({ federation_policy: 2, federation_instances: ['b.example'] });
+    expect([space.federationPolicy, space.federationInstances]).toEqual([SpaceFederationPolicy.Listed, ['b.example']]);
   });
 });
 

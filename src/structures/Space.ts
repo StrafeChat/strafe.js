@@ -10,7 +10,7 @@ import { Routes } from '../rest/Routes.js';
 import type { APIAuditLog, APISpace, APISpaceWidget, AuditLogActionType } from '../types/api/space.js';
 import type { RESTGetAPIAuditLogQuery, RESTPatchAPISpaceJSONBody } from '../types/api/rest.js';
 import type { APISpaceRoom } from '../types/api/room.js';
-import { SpaceSystemRoomFlags, SpaceVerificationLevel } from '../types/api/space.js';
+import { SpaceFederationPolicy, SpaceSystemRoomFlags, SpaceVerificationLevel } from '../types/api/space.js';
 import { BitField } from '../util/BitField.js';
 import type { BufferResolvable } from '../util/DataResolver.js';
 import { resolveFile } from '../util/DataResolver.js';
@@ -69,6 +69,10 @@ export interface SpaceEditOptions {
   automodFlags?: number;
   /** Mentions per message the mass-mention rule allows (0-50). */
   automodMentionLimit?: number;
+  /** Whose accounts may join. Those already in stay. */
+  federationPolicy?: SpaceFederationPolicy;
+  /** The instances to let in, by domain, for {@link SpaceFederationPolicy.Listed}. */
+  federationInstances?: string[];
   /** Ignored (Strafe records no reason for this). */
   reason?: string;
 }
@@ -138,6 +142,10 @@ export class Space extends Base {
   declare public automodFlags: number;
   /** Automod's mention limit. */
   declare public automodMentionLimit: number;
+  /** Whose accounts may join. */
+  declare public federationPolicy: SpaceFederationPolicy;
+  /** The instances let in under {@link SpaceFederationPolicy.Listed}, by domain. */
+  declare public federationInstances: string[];
   /** Most members. */
   declare public maximumMembers: number | null;
   /** Preferred locale. */
@@ -200,6 +208,8 @@ export class Space extends Base {
     this.widgetRoomId = null;
     this.automodFlags = 0;
     this.automodMentionLimit = 0;
+    this.federationPolicy = SpaceFederationPolicy.Anyone;
+    this.federationInstances = [];
     this.maximumMembers = null;
     this.preferredLocale = null;
     this.federation = null;
@@ -230,6 +240,8 @@ export class Space extends Base {
     if (data.widget_room_id !== undefined) this.widgetRoomId = emptyToNull(data.widget_room_id);
     if (data.automod_flags !== undefined) this.automodFlags = data.automod_flags;
     if (data.automod_mention_limit !== undefined) this.automodMentionLimit = data.automod_mention_limit;
+    if (data.federation_policy !== undefined) this.federationPolicy = data.federation_policy;
+    if (data.federation_instances !== undefined) this.federationInstances = data.federation_instances;
     if (data.max_members !== undefined) this.maximumMembers = data.max_members;
     if (data.preferred_locale !== undefined) this.preferredLocale = emptyToNull(data.preferred_locale);
     if (data.federation !== undefined) this.federation = federationRef(data.federation);
@@ -350,6 +362,8 @@ export class Space extends Base {
     if (options.verificationLevel !== undefined) body.verification_level = options.verificationLevel;
     if (options.automodFlags !== undefined) body.automod_flags = options.automodFlags;
     if (options.automodMentionLimit !== undefined) body.automod_mention_limit = options.automodMentionLimit;
+    if (options.federationPolicy !== undefined) body.federation_policy = options.federationPolicy;
+    if (options.federationInstances !== undefined) body.federation_instances = options.federationInstances;
     const data = await this.client.rest.patch<APISpace>(Routes.space(this.id), { body });
     this._patch(data);
     return this;

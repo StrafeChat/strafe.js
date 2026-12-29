@@ -27,6 +27,16 @@ export interface APIRole {
   bot_id?: Snowflake;
 }
 
+/** Whose accounts may join a space (`federation_policy`), bots included. */
+export enum SpaceFederationPolicy {
+  /** Anyone's. */
+  Anyone = 0,
+  /** Those of the instance hosting the space. */
+  LocalOnly = 1,
+  /** Those, and those of the instances listed. */
+  Listed = 2,
+}
+
 /** Verification levels (who may post in a space). Bots are exempt. */
 export enum SpaceVerificationLevel {
   /** Anyone. */
@@ -105,6 +115,10 @@ export interface APISpace {
   automod_flags: number;
   /** Mentions per message before automod refuses (0 = off). */
   automod_mention_limit: number;
+  /** Whose accounts may join (absent from an older instance). */
+  federation_policy?: SpaceFederationPolicy;
+  /** The instances let in under policy 2, by domain. */
+  federation_instances?: string[];
   /** When it was created. */
   created_at: ISO8601Timestamp;
   /** When it last changed. */
@@ -246,6 +260,8 @@ export interface APIInvitePreview {
   inviter: { display_name: string } | null;
   /** Members in the space. */
   member_count: number;
+  /** The space is on another instance and lets nobody in from this one. */
+  closed?: boolean;
 }
 
 /** A member who can only read for a while. */

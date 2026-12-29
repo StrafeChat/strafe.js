@@ -6,6 +6,11 @@ documentation describes; members starting with `_` or marked `@internal` are not
 
 ## Unreleased
 
+### Which instances a space lets in
+
+- `space.federationPolicy` (`SpaceFederationPolicy`) and `space.federationInstances`, also in
+  `space.edit()`. A bot of an instance the space keeps out cannot be added to it.
+
 ### Accounts an instance has blocked
 
 - Error code `RecipientSuspended` (`recipient_suspended`): a PM with someone the bot's instance has

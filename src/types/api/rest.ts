@@ -162,6 +162,10 @@ export interface RESTPatchAPISpaceJSONBody {
   automod_flags?: number;
   /** 0-50. */
   automod_mention_limit?: number;
+  /** 0-2. */
+  federation_policy?: 0 | 1 | 2;
+  /** 1-100 domains, with policy 2 only. */
+  federation_instances?: string[];
 }
 
 /** `POST /spaces/:id/roles`. */
