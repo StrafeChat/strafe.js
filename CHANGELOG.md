@@ -6,6 +6,20 @@ documentation describes; members starting with `_` or marked `@internal` are not
 
 ## Unreleased
 
+### Age-restricted rooms and spaces
+
+- `room.ageRestricted` and `space.ageRestricted`, also in `space.rooms.create()`, `room.edit()` and
+  `space.edit()`. Nobody under 18 sees such a room or joins such a space. A bot
+  does. They exist only on instances whose operator allows them. Following an
+  age-restricted announcement room, or publishing from it, is refused with the error code
+  `AgeRestricted` (`age_restricted`).
+
+### Spoiler rooms
+
+- `room.spoiler`, also in `space.rooms.create()` and `room.edit()`. People are asked before one opens
+  and are not shown what is said there until then. A bot is not: leave its messages out of what you
+  repeat elsewhere.
+
 ### Which instances a space lets in
 
 - `space.federationPolicy` (`SpaceFederationPolicy`) and `space.federationInstances`, also in

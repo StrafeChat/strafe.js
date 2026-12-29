@@ -73,6 +73,8 @@ export interface SpaceEditOptions {
   federationPolicy?: SpaceFederationPolicy;
   /** The instances to let in, by domain, for {@link SpaceFederationPolicy.Listed}. */
   federationInstances?: string[];
+  /** Whether the space is for people aged 18 and over only. */
+  ageRestricted?: boolean;
   /** Ignored (Strafe records no reason for this). */
   reason?: string;
 }
@@ -146,6 +148,8 @@ export class Space extends Base {
   declare public federationPolicy: SpaceFederationPolicy;
   /** The instances let in under {@link SpaceFederationPolicy.Listed}, by domain. */
   declare public federationInstances: string[];
+  /** Whether the space is for people aged 18 and over only, all its rooms included. */
+  declare public ageRestricted: boolean;
   /** Most members. */
   declare public maximumMembers: number | null;
   /** Preferred locale. */
@@ -210,6 +214,7 @@ export class Space extends Base {
     this.automodMentionLimit = 0;
     this.federationPolicy = SpaceFederationPolicy.Anyone;
     this.federationInstances = [];
+    this.ageRestricted = false;
     this.maximumMembers = null;
     this.preferredLocale = null;
     this.federation = null;
@@ -242,6 +247,7 @@ export class Space extends Base {
     if (data.automod_mention_limit !== undefined) this.automodMentionLimit = data.automod_mention_limit;
     if (data.federation_policy !== undefined) this.federationPolicy = data.federation_policy;
     if (data.federation_instances !== undefined) this.federationInstances = data.federation_instances;
+    if (data.age_restricted !== undefined) this.ageRestricted = data.age_restricted;
     if (data.max_members !== undefined) this.maximumMembers = data.max_members;
     if (data.preferred_locale !== undefined) this.preferredLocale = emptyToNull(data.preferred_locale);
     if (data.federation !== undefined) this.federation = federationRef(data.federation);
@@ -363,6 +369,7 @@ export class Space extends Base {
     if (options.automodFlags !== undefined) body.automod_flags = options.automodFlags;
     if (options.automodMentionLimit !== undefined) body.automod_mention_limit = options.automodMentionLimit;
     if (options.federationPolicy !== undefined) body.federation_policy = options.federationPolicy;
+    if (options.ageRestricted !== undefined) body.age_restricted = options.ageRestricted;
     if (options.federationInstances !== undefined) body.federation_instances = options.federationInstances;
     const data = await this.client.rest.patch<APISpace>(Routes.space(this.id), { body });
     this._patch(data);

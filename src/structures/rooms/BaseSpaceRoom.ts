@@ -30,6 +30,11 @@ export abstract class BaseSpaceRoom extends BaseRoom {
   declare public parentId: Snowflake | null;
   /** Whether it uses its section's permission overrides instead of its own. */
   declare public permissionsSynced: boolean;
+  /** Whether the room itself is marked for people aged 18 and over. Every room of a space whose
+   * {@link Space.ageRestricted} is set is for them as well. */
+  declare public ageRestricted: boolean;
+  /** Whether it is a spoiler room: people are asked before it opens. */
+  declare public spoiler: boolean;
   /** Its own permission overrides. */
   declare public readonly permissionOverwrites: PermissionOverwriteManager;
   /** @internal */
@@ -48,6 +53,8 @@ export abstract class BaseSpaceRoom extends BaseRoom {
     this.rawPosition = 0;
     this.parentId = null;
     this.permissionsSynced = false;
+    this.ageRestricted = false;
+    this.spoiler = false;
     this._updatedAt = null;
   }
 
@@ -58,6 +65,9 @@ export abstract class BaseSpaceRoom extends BaseRoom {
     if (data.position !== undefined) this.rawPosition = data.position;
     if (data.parent_id !== undefined) this.parentId = data.parent_id === '' ? null : data.parent_id;
     if (data.permissions_synced !== undefined) this.permissionsSynced = data.permissions_synced;
+    // A whole room leaves these out when they are not set.
+    if (data.age_restricted !== undefined || data.type !== undefined) this.ageRestricted = data.age_restricted === true;
+    if (data.spoiler !== undefined || data.type !== undefined) this.spoiler = data.spoiler === true;
     if (data.updated_at !== undefined) this._updatedAt = data.updated_at;
     if (data.permission_overrides !== undefined || data.user_overrides !== undefined) {
       this.permissionOverwrites._setFrom(data.permission_overrides, data.user_overrides);

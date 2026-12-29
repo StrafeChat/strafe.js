@@ -94,6 +94,10 @@ export interface APISpaceRoom {
   position: number;
   /** Whether the room is end-to-end encrypted (bots cannot read or post there). */
   e2ee_enabled: boolean;
+  /** Present when the room itself is marked for people aged 18 and over. */
+  age_restricted?: boolean;
+  /** Present on a spoiler room. */
+  spoiler?: boolean;
   /** When it was created. */
   created_at: ISO8601Timestamp;
   /** When it last changed. */

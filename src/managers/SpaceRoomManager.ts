@@ -54,6 +54,11 @@ export interface SpaceRoomCreateOptions {
   /** Voice: make it a stage, where everyone arrives in the audience and moderators bring people up
    * to speak. Cannot be changed later. */
   stage?: boolean;
+  /** For people aged 18 and over only (not sections). Refused where the operator does not allow it. */
+  ageRestricted?: boolean;
+  /** Ask people before it opens, as what is said there may give something away (not sections or
+   * link rooms). */
+  spoiler?: boolean;
   /** Topic (set with a second request). */
   topic?: string;
   /** Slowmode in seconds (set with a second request). */
@@ -80,6 +85,11 @@ export interface SpaceRoomEditOptions {
   bitrate?: number;
   /** Use the section's overrides (Manage Roles). */
   permissionsSynced?: boolean;
+  /** For people aged 18 and over only (not sections). Refused where the operator does not allow it. */
+  ageRestricted?: boolean;
+  /** Ask people before it opens, as what is said there may give something away (not sections or
+   * link rooms). */
+  spoiler?: boolean;
   /** Move into a section (`null` to move out). */
   parent?: SectionRoom | Snowflake | null;
   /** With `parent`: sync with the new section (default true). */
@@ -186,6 +196,8 @@ export class SpaceRoomManager extends DataManager<Snowflake, SpaceBasedRoom, Spa
     if (options.userLimit !== undefined) body.user_limit = options.userLimit;
     if (options.bitrate !== undefined) body.bitrate = options.bitrate;
     if (options.stage !== undefined) body.stage = options.stage;
+    if (options.ageRestricted !== undefined) body.age_restricted = options.ageRestricted;
+    if (options.spoiler !== undefined) body.spoiler = options.spoiler;
     const data = await this.client.rest.post<APISpaceRoom>(Routes.spaceRooms(this.space.id), { body });
     const room = this.client.rooms._add(data, this.space) as BaseSpaceRoom | null;
     if (!room) throw new StrafeTypeError(ErrorCodes.InvalidType, 'The created room', 'a space room');
@@ -218,6 +230,8 @@ export class SpaceRoomManager extends DataManager<Snowflake, SpaceBasedRoom, Spa
     if (options.userLimit !== undefined) body.user_limit = options.userLimit;
     if (options.bitrate !== undefined) body.bitrate = options.bitrate;
     if (options.permissionsSynced !== undefined) body.permissions_synced = options.permissionsSynced;
+    if (options.ageRestricted !== undefined) body.age_restricted = options.ageRestricted;
+    if (options.spoiler !== undefined) body.spoiler = options.spoiler;
     if (Object.keys(body).length > 0) {
       await this.client.rest.patch(Routes.spaceRoom(this.space.id, resolved.id), { body });
       resolved._patch({ id: resolved.id, ...body });

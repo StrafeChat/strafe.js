@@ -166,6 +166,8 @@ export interface RESTPatchAPISpaceJSONBody {
   federation_policy?: 0 | 1 | 2;
   /** 1-100 domains, with policy 2 only. */
   federation_instances?: string[];
+  /** For people aged 18 and over only. */
+  age_restricted?: boolean;
 }
 
 /** `POST /spaces/:id/roles`. */
@@ -210,6 +212,10 @@ export interface RESTPostAPISpaceRoomJSONBody {
   bitrate?: number;
   /** Voice: make it a stage, where everyone arrives in the audience. Cannot be changed later. */
   stage?: boolean;
+  /** For people aged 18 and over only (not sections). */
+  age_restricted?: boolean;
+  /** A spoiler room (not sections or link rooms). */
+  spoiler?: boolean;
 }
 
 /** `PATCH /rooms/:id/stage/:userId` (answers 204). */
@@ -236,6 +242,10 @@ export interface RESTPatchAPISpaceRoomJSONBody {
   bitrate?: number;
   /** Sync with the section's overrides (needs Manage Roles). */
   permissions_synced?: boolean;
+  /** For people aged 18 and over only (not sections). */
+  age_restricted?: boolean;
+  /** A spoiler room (not sections or link rooms). */
+  spoiler?: boolean;
 }
 
 /** `POST /spaces/:id/rooms/reorder`: a permutation of one group. */
