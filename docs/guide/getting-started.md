@@ -86,4 +86,7 @@ There is no default: a missing instance throws `InstanceMissing`.
 
 - [Your first bot](./first-bot.md)
 - [Events](./events.md)
+- [Commands](./commands.md)
+- [Buttons, menus and forms](./components.md)
+- [Without a gateway connection](./http-endpoint.md)
 - [Examples](../examples.md)

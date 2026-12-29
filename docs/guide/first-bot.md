@@ -64,3 +64,10 @@ Strafe has no sharding: one process serves any number of spaces. Run it under a 
 in a container, with the token in the environment. The client reconnects on its own, backing off up
 to a minute. If the token is reset or the account is banned, it emits `Events.Invalidated` and
 stops for good; exit and alert someone.
+
+## Next steps
+
+- [Commands](./commands.md) — slash commands, menu commands and autocomplete
+- [Buttons, menus and forms](./components.md) — interactive components and modals
+- [Without a gateway connection](./http-endpoint.md) — run a command bot over signed HTTP requests
+- [Events](./events.md) — everything else the client emits

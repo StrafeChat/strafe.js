@@ -63,12 +63,14 @@ and `AllThreads` are the bits valid in room overrides, voice and threads.
 | `EmbedLinks` | `1 << 30` | Bot embeds |
 | `ManageWebhooks` | `1 << 31` | Webhooks and bridge settings ([Webhooks](./messages.md#webhooks)) |
 | `Masquerade` | `1 << 32` | Run a bridge; dropped without Send Messages ([Bridges](./bridges.md)) |
+| `ManageEvents` | `1 << 33` | Create the space's events, and edit and cancel others' |
+| `TimeoutMembers` | `1 << 34` | Hold a member to reading for a while |
 
-There is no View Audit Log or Moderate Members.
+There is no View Audit Log.
 
 ### Bits past 30
 
-`ManageWebhooks` and `Masquerade` do not fit in 32 bits, so the library writes permission values
+`ManageWebhooks`, `Masquerade`, `ManageEvents` and `TimeoutMembers` do not fit in 32 bits, so the library writes permission values
 as decimal strings (`'6442450944'`), the server's full form. A JSON number is read by the server as
 the legacy 31-bit form, which keeps the stored bits above 30 untouched. Values you read are still
 numbers. When you build a request body yourself, use `PermissionsBitField.toWire()`:

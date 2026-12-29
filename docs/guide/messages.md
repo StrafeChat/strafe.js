@@ -179,6 +179,8 @@ rooms return `searchable: false`.
 | `author`, `member` | The sender, and their member when cached (`null` in PMs). |
 | `room`, `space` | `space` is `null` in PMs; `message.inSpace()` narrows it. |
 | `embeds`, `attachments` | `Embed`s and `Attachment`s (`url`, `name`, `contentType`, `size`). |
+| `components` | Rows of [buttons or select menus](./components.md) on the message. |
+| `interaction`, `ephemeral` | The [command](./commands.md) this message answers, and whether only one person sees it. |
 | `mentions` | `users`, `roles`, `rooms`, `everyone`, `repliedUser`, `has()`. |
 | `reference` | The replied-to message; `fetchReference()` fetches it. |
 | `system`, `systemData` | System notices and their parsed data. |

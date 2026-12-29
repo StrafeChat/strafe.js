@@ -314,7 +314,7 @@ export interface ClientEvents {
   bridgePuppetBlock: [details: BridgePuppetBlockDetails];
   /** Bridge feed: a bridged user was unblocked. */
   bridgePuppetUnblock: [details: BridgePuppetBlockDetails];
-  /** A command was used, or an option is being typed. */
+  /** Someone used a command, is typing an option with autocomplete, pressed a button or menu, or sent a form. */
   interactionCreate: [interaction: Interaction];
   /** A raw gateway frame. */
   raw: [packet: unknown];

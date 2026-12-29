@@ -5,7 +5,7 @@ markdownStyles: false
 # Rendered by docs/.vitepress/theme/StrafeHome.vue. `{word}` in the headline is drawn in green.
 strafe:
   headline: Build on {Strafe} with TypeScript
-  lede: strafe.js talks to any Strafe instance's gateway, REST API and OAuth2. Spaces, rooms, members and messages arrive as typed events, requests wait out rate limits on their own, and "Log in with Strafe" takes a few lines.
+  lede: strafe.js talks to any Strafe instance's gateway, REST API, interactions and OAuth2. Slash commands, buttons, menus, forms, spaces and messages arrive as typed events — over the gateway or a signed HTTP endpoint — requests wait out rate limits on their own, and "Log in with Strafe" takes a few lines.
   actions:
     - theme: brand
       text: Get started
@@ -24,10 +24,10 @@ strafe:
       details: Every instance is independent. Point the client at yours; handles are name@domain and invites can be code@domain.
     - icon: encrypted
       title: Honest about encryption
-      details: Private messages are end-to-end encrypted and bots cannot read them. The library tells you before it makes a request, not after.
+      details: 'End-to-end encrypted rooms stay private: bots cannot read messages there, and the library refuses sends before a request, while people can still use commands, buttons and forms.'
     - icon: familiar
       title: Familiar shapes
-      details: Client, Events, Collection, EmbedBuilder and managers with cache and fetch(), in Strafe's own nouns, spaces, rooms, sections and PMs.
+      details: Client, Events, Collection, SlashCommandBuilder, ButtonBuilder, EmbedBuilder and managers with cache and fetch(), in Strafe's own nouns, spaces, rooms, sections and PMs.
     - icon: small
       title: Small
       details: ESM, zero runtime dependencies, Node.js 22.12+, Bun and Deno. The REST client and OAuth2 helpers work without a bot.
@@ -42,6 +42,12 @@ strafe:
     - title: Events
       details: What the client emits and when, partial objects, reconnects and latency.
       link: /guide/events
+    - title: Commands
+      details: Slash commands, menu commands, autocomplete, ephemeral answers and per-space permissions.
+      link: /guide/commands
+    - title: Buttons, menus and forms
+      details: Interactive buttons, select menus, modals and interaction collectors.
+      link: /guide/components
     - title: Messages and embeds
       details: Send, edit, react, pin and fetch messages, and build embeds with files.
       link: /guide/messages
@@ -51,6 +57,9 @@ strafe:
     - title: Permissions
       details: PermissionsBitField, room overrides and the role hierarchy.
       link: /guide/permissions
+    - title: Without a gateway connection
+      details: Answer commands, components and events over signed HTTP requests on serverless hosts.
+      link: /guide/http-endpoint
     - title: OAuth2 login
       details: '"Log in with Strafe" for a website, with PKCE, scopes and tokens.'
       link: /guide/oauth2
