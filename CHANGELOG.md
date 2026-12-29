@@ -6,6 +6,12 @@ documentation describes; members starting with `_` or marked `@internal` are not
 
 ## Unreleased
 
+### Accounts an instance has blocked
+
+- Error code `RecipientSuspended` (`recipient_suspended`): a PM with someone the bot's instance has
+  blocked.
+- Audit log actions `bot_blocked` and `member_blocked`.
+
 ### Automod rules on words and links
 
 - `automod_blocked` errors can carry `rule: 'words' | 'links'`, `notice` and `until`.

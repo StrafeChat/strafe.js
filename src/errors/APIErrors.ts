@@ -17,6 +17,8 @@ export const APIErrorCodes = {
    * `links` for the space's own rules, which may add a `notice`, and `until` when it timed you out).
    */
   AutomodBlocked: 'automod_blocked',
+  /** The other side of this PM lives on another instance, and this instance has blocked them. */
+  RecipientSuspended: 'recipient_suspended',
   /** The member's space profile cannot be edited by you. */
   CannotEditMemberProfile: 'cannot_edit_member_profile',
   /** The voice room is full. */

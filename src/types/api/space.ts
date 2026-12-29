@@ -309,6 +309,8 @@ export type AuditLogActionType =
   | 'override_update'
   | 'override_delete'
   | 'bot_add'
+  | 'bot_blocked'
+  | 'member_blocked'
   | 'ownership_transfer'
   | 'member_voice_mute'
   | 'member_voice_deafen'
